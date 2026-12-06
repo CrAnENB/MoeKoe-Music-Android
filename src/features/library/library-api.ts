@@ -111,11 +111,14 @@ export type PlaylistInfoPatch = {
  * 修改歌单信息(名称/简介/标签/封面/排序)，云歌单协议，需回传 total_ver。
  * 未在 patch 中出现的字段一律回传歌单当前值，
  * 否则 playlist_update 会按空值覆盖，把简介和标签清掉。
+ *
+ * 返回值带回服务端给的新 total_ver：本地必须回写，否则同一歌单连续编辑两次时，
+ * 第二次会带着陈旧的 total_ver 上去，被服务端乐观锁拒掉。
  */
 export async function updatePlaylistInfo(
   playlist: Pick<LibraryPlaylist, 'listid' | 'isMine' | 'totalVer' | 'intro' | 'tags' | 'sort'>,
   patch: PlaylistInfoPatch
-): Promise<void> {
+): Promise<{ totalVer?: number }> {
   await bootstrapMobileApi();
   const response = await mobileApi.playlist_update({
     listid: playlist.listid,
@@ -127,7 +130,10 @@ export async function updatePlaylistInfo(
     ...(patch.name !== undefined ? { name: patch.name } : {}),
     ...(patch.pic !== undefined ? { pic: patch.pic } : {}),
   });
-  ensureOk(response.body, '保存歌单信息失败');
+  const body = ensureOk(response.body, '保存歌单信息失败');
+  const data = toRecord(body.data);
+  const nextVer = pickNumber(data.total_ver, body.total_ver);
+  return nextVer > 0 ? { totalVer: nextVer } : {};
 }
 
 /** 修改歌单名称（只改名，其余字段回传原值）。 */

@@ -206,9 +206,34 @@ subprojects { subproject ->
             storePassword findProperty('moekoe.storePassword') ?: ''
             keyAlias findProperty('moekoe.keyAlias') ?: 'moekoe'
             keyPassword findProperty('moekoe.keyPassword') ?: ''
+            // AGP 默认只签 v2；v3 需显式开启，否则每次出包都得手工 apksigner 补签。
+            enableV2Signing true
+            enableV3Signing true
         }`;
     text = insertAfterBrace(text, /signingConfigs\s*\{/, RELEASE_BLOCK, 'signingConfigs');
     touched = true;
+  } else if (!text.includes('enableV3Signing')) {
+    // 老树（release 块已在但没开 v3）：只在 moekoe 那个子块里补两行
+    const sig = /signingConfigs\s*\{/.exec(text);
+    if (sig) {
+      const sigStart = text.indexOf('{', sig.index);
+      const sigEnd = findBlockEnd(text, sigStart);
+      const sigBlock = text.slice(sigStart, sigEnd + 1);
+      const rel = /\brelease\s*\{/.exec(sigBlock);
+      if (rel) {
+        const relStart = sigBlock.indexOf('{', rel.index);
+        const relEnd = findBlockEnd(sigBlock, relStart);
+        const relBlock = sigBlock.slice(relStart, relEnd + 1);
+        if (relBlock.includes("file('moekoe.jks')")) {
+          const withV3 = relBlock.replace(
+            /(\n\s*\})\s*$/,
+            '\n            enableV2Signing true\n            enableV3Signing true$1',
+          );
+          text = text.slice(0, sigStart + relStart) + withV3 + sigBlock.slice(relEnd + 1) + text.slice(sigEnd + 1);
+          touched = true;
+        }
+      }
+    }
   }
 
   // prebuild 模板里 buildTypes.release 指向 signingConfigs.debug —— 这是 debug 签名的根因。

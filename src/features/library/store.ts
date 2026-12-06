@@ -331,7 +331,7 @@ export const libraryActions = {
     }
 
     const applied: PlaylistInfoPatch = { ...patch, name: nextName };
-    await updatePlaylistInfoApi(playlist, applied);
+    const { totalVer: nextVer } = await updatePlaylistInfoApi(playlist, applied);
     setState({
       playlists: state.playlists.map((item) =>
         item.listid === playlist.listid
@@ -340,6 +340,9 @@ export const libraryActions = {
               name: nextName ?? item.name,
               intro: applied.intro ?? item.intro,
               tags: applied.tags ?? item.tags,
+              sort: applied.sort ?? item.sort,
+              // 服务端回了新版本号就立刻换上，保证连续编辑不会被乐观锁拒掉
+              totalVer: nextVer ?? item.totalVer,
             }
           : item
       ),
