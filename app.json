@@ -93,7 +93,8 @@
       ],
       "expo-video",
       "expo-asset",
-      "./plugins/with-cleartext-whitelist.js"
+      "./plugins/with-cleartext-whitelist.js",
+      "./plugins/with-remove-overlay-permission.js"
     ],
     "experiments": {
       "typedRoutes": true,

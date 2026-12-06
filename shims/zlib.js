@@ -7,6 +7,7 @@
 
 const { Buffer } = require('buffer');
 const pako = require('pako');
+const pakoConstants = pako.constants || require('pako/lib/zlib/constants');
 
 function deflateSync(input) {
   return Buffer.from(pako.deflate(toUint8(input)));
@@ -41,7 +42,11 @@ function toUint8(input) {
   throw new TypeError('[shim/zlib] unsupported input type');
 }
 
+// Node 的 zlib 把 Z_SYNC_FLUSH / Z_DEFAULT_COMPRESSION 等常量挂在模块上，
+// pako 2.x 只给一个 constants 对象，这里摊平，否则调用方会读到 undefined。
 module.exports = {
+  ...pakoConstants,
+  constants: pakoConstants,
   deflateSync,
   inflateSync,
   gzipSync,

@@ -14,7 +14,8 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "build:android:dev": "npx eas-cli build --profile development --platform android",
-    "build:ios:dev": "npx eas-cli build --profile development --platform ios"
+    "build:ios:dev": "npx eas-cli build --profile development --platform ios",
+    "test": "node ./scripts/selftest.mjs"
   },
   "private": true,
   "license": "GPL-2.0-only",

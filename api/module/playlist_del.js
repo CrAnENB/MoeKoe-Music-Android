@@ -9,10 +9,13 @@ module.exports = (params, useAxios) => {
       const token = params?.token || params.cookie?.token || '';
       const clienttime = Math.floor(Date.now() / 1000);
 
+      // type: 0=自建/我喜欢，1=收藏。原来写死 1，导致删自建歌单走错分支；
+      // 客户端 library-api 一直有传 type，这里却没用，属于参数丢弃。
+      // total_ver 同理：原写死 0，服务端乐观锁拿不到真实版本号。
       const dataMap = {
         listid: Number(params.listid),
-        total_ver: 0,
-        type: 1,
+        total_ver: Number(params.total_ver ?? 0),
+        type: Number(params.type ?? 1),
       };
 
       const aesEncrypt = playlistAesEncrypt(dataMap);
