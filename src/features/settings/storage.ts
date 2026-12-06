@@ -9,6 +9,8 @@ export type StoredAppearance = {
   themeMode?: unknown;
   accentId?: unknown;
   quality?: unknown;
+  wifiOnly?: unknown;
+  autoNext?: unknown;
 };
 
 async function readRaw(): Promise<StoredAppearance | null> {
@@ -44,6 +46,8 @@ export async function writeStoredAppearance(value: {
   themeMode: string;
   accentId: string;
   quality: string;
+  wifiOnly: boolean;
+  autoNext: boolean;
 }): Promise<void> {
   try {
     await SecureStore.setItemAsync(STORAGE_KEY, JSON.stringify(value));

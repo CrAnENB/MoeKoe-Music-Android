@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import * as Updates from 'expo-updates';
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Switch } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text, View, XStack, YStack } from 'tamagui';
 
@@ -86,12 +86,16 @@ function SettingsRow({
   danger,
   icon,
   onPress,
+  switchValue,
+  onSwitchChange,
 }: {
   label: string;
   value?: string;
   danger?: boolean;
   icon?: keyof typeof Ionicons.glyphMap;
   onPress?: () => void;
+  switchValue?: boolean;
+  onSwitchChange?: (value: boolean) => void;
 }) {
   const palette = usePalette();
 
@@ -117,6 +121,14 @@ function SettingsRow({
           {value}
         </Text>
       ) : null}
+      {onSwitchChange ? (
+        <Switch
+          value={switchValue === true}
+          onValueChange={onSwitchChange}
+          trackColor={{ false: palette.cardAlt, true: palette.accentSoft }}
+          thumbColor={switchValue ? palette.accent : palette.textTertiary}
+        />
+      ) : null}
       {icon ? (
         <Ionicons name={icon} size={18} color={palette.textTertiary} />
       ) : null}
@@ -129,7 +141,7 @@ export default function SettingsScreen() {
   const scheme = useEffectiveScheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { themeMode, accentId, quality } = useSettings();
+  const { themeMode, accentId, quality, wifiOnly, autoNext } = useSettings();
   const [loggedIn, setLoggedIn] = useState(() => isLoggedIn());
   const [aboutVisible, setAboutVisible] = useState(false);
   const [qualityOpen, setQualityOpen] = useState(false);
@@ -291,9 +303,30 @@ export default function SettingsScreen() {
                 icon="chevron-forward"
                 onPress={() => setQualityOpen(true)}
               />
+              <View
+                height={StyleSheet.hairlineWidth}
+                backgroundColor={palette.border}
+                marginHorizontal={14}
+              />
+              <SettingsRow
+                label="仅 Wi-Fi 播放"
+                switchValue={wifiOnly}
+                onSwitchChange={(next) => settingsActions.setWifiOnly(next)}
+              />
+              <View
+                height={StyleSheet.hairlineWidth}
+                backgroundColor={palette.border}
+                marginHorizontal={14}
+              />
+              <SettingsRow
+                label="自动播放下一首"
+                switchValue={autoNext}
+                onSwitchChange={(next) => settingsActions.setAutoNext(next)}
+              />
             </YStack>
             <Text color={palette.textTertiary} fontSize={11.5} lineHeight={17} paddingHorizontal={4}>
               无损及以上音质占用流量更多，部分歌曲受账号权限限制；不可用时自动降级。
+              开启「仅 Wi-Fi 播放」后，移动网络下点歌不会自动起播。
             </Text>
           </YStack>
 

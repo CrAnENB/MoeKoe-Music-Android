@@ -16,6 +16,10 @@ export type SettingsState = {
   themeMode: ThemeMode;
   accentId: AccentPresetId;
   quality: AudioQuality;
+  /** 仅在 Wi-Fi 下自动起播；移动流量下点播会被拦下。 */
+  wifiOnly: boolean;
+  /** 单曲播完后是否自动播下一首。 */
+  autoNext: boolean;
 };
 
 const INITIAL_SETTINGS_STATE: SettingsState = {
@@ -23,6 +27,8 @@ const INITIAL_SETTINGS_STATE: SettingsState = {
   themeMode: 'system',
   accentId: DEFAULT_ACCENT_ID,
   quality: DEFAULT_QUALITY,
+  wifiOnly: false,
+  autoNext: true,
 };
 
 function createStore<T extends object>(initial: T) {
@@ -76,6 +82,8 @@ export function hydrateSettings(): Promise<void> {
         themeMode: stored && isThemeMode(stored.themeMode) ? stored.themeMode : 'system',
         accentId: stored && isAccentPresetId(stored.accentId) ? stored.accentId : DEFAULT_ACCENT_ID,
         quality: stored && isAudioQuality(stored.quality) ? stored.quality : DEFAULT_QUALITY,
+        wifiOnly: stored?.wifiOnly === true,
+        autoNext: stored?.autoNext !== false,
         hydrated: true,
       });
     })().catch(() => {
@@ -86,8 +94,8 @@ export function hydrateSettings(): Promise<void> {
 }
 
 function persist() {
-  const { themeMode, accentId, quality } = settingsStore.getState();
-  void writeStoredAppearance({ themeMode, accentId, quality });
+  const { themeMode, accentId, quality, wifiOnly, autoNext } = settingsStore.getState();
+  void writeStoredAppearance({ themeMode, accentId, quality, wifiOnly, autoNext });
 }
 
 export const settingsActions = {
@@ -101,6 +109,14 @@ export const settingsActions = {
   },
   setQuality(quality: AudioQuality) {
     settingsStore.setState({ quality });
+    persist();
+  },
+  setWifiOnly(wifiOnly: boolean) {
+    settingsStore.setState({ wifiOnly });
+    persist();
+  },
+  setAutoNext(autoNext: boolean) {
+    settingsStore.setState({ autoNext });
     persist();
   },
 };

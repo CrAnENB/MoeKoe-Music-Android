@@ -51,9 +51,11 @@ export default function PlaylistScreen() {
   });
   const [actionTrack, setActionTrack] = useState<PlayerTrack | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [renameOpen, setRenameOpen] = useState(false);
-  const [renameText, setRenameText] = useState('');
-  const [renaming, setRenaming] = useState(false);
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [nameText, setNameText] = useState('');
+  const [introText, setIntroText] = useState('');
+  const [tagsText, setTagsText] = useState('');
+  const [savingInfo, setSavingInfo] = useState(false);
 
   const library = useLibrary();
   // 自己的歌单(含"我喜欢")才允许移除歌曲;listid 是写操作专用 ID
@@ -150,29 +152,33 @@ export default function PlaylistScreen() {
     });
   }
 
-  async function handleRename() {
+  async function handleSaveInfo() {
     if (!libraryPlaylist) {
       return;
     }
 
-    const name = renameText.trim();
+    const name = nameText.trim();
     if (!name) {
       showToast('歌单名称不能为空');
       return;
     }
 
-    setRenaming(true);
+    setSavingInfo(true);
     try {
-      await libraryActions.renamePlaylist(libraryPlaylist, name);
+      await libraryActions.updatePlaylistInfo(libraryPlaylist, {
+        name,
+        intro: introText.trim(),
+        tags: tagsText.trim(),
+      });
       setState((current) =>
         current.info ? { ...current, info: { ...current.info, name } } : current
       );
-      setRenameOpen(false);
-      showToast('已重命名');
+      setEditorOpen(false);
+      showToast('已保存');
     } catch (error) {
-      showToast(error instanceof Error ? error.message : '重命名失败');
+      showToast(error instanceof Error ? error.message : '保存失败');
     } finally {
-      setRenaming(false);
+      setSavingInfo(false);
     }
   }
 
@@ -419,12 +425,14 @@ export default function PlaylistScreen() {
                 pressStyle={{ opacity: 0.6 }}
                 onPress={() => {
                   setMenuOpen(false);
-                  setRenameText(libraryPlaylist?.name ?? title);
-                  setRenameOpen(true);
+                  setNameText(libraryPlaylist?.name ?? title);
+                  setIntroText(libraryPlaylist?.intro ?? '');
+                  setTagsText(libraryPlaylist?.tags ?? '');
+                  setEditorOpen(true);
                 }}>
                 <Ionicons name="create-outline" size={19} color={palette.text} />
                 <Text color={palette.text} fontSize={15} fontWeight="500">
-                  重命名
+                  编辑歌单信息
                 </Text>
               </XStack>
             ) : null}
@@ -449,24 +457,45 @@ export default function PlaylistScreen() {
       </Sheet>
 
       <Modal
-        visible={renameOpen}
+        visible={editorOpen}
         transparent
         animationType="fade"
-        onRequestClose={() => setRenameOpen(false)}>
+        onRequestClose={() => setEditorOpen(false)}>
         <RNView style={styles.modalBackdrop}>
           <YStack
             style={styles.modalCard}
             backgroundColor={palette.card}
             borderColor={palette.border}>
             <Text color={palette.text} fontSize={16} fontWeight="700">
-              重命名歌单
+              编辑歌单信息
             </Text>
             <TextInput
-              value={renameText}
-              onChangeText={setRenameText}
+              value={nameText}
+              onChangeText={setNameText}
               autoFocus
               maxLength={40}
-              placeholder="输入新的歌单名称"
+              placeholder="歌单名称"
+              placeholderTextColor={palette.textTertiary}
+              style={[styles.modalInput, { color: palette.text, backgroundColor: palette.cardAlt }]}
+            />
+            <TextInput
+              value={introText}
+              onChangeText={setIntroText}
+              maxLength={200}
+              multiline
+              placeholder="简介（可留空）"
+              placeholderTextColor={palette.textTertiary}
+              style={[
+                styles.modalInput,
+                styles.modalInputMulti,
+                { color: palette.text, backgroundColor: palette.cardAlt },
+              ]}
+            />
+            <TextInput
+              value={tagsText}
+              onChangeText={setTagsText}
+              maxLength={60}
+              placeholder="标签，用逗号分隔（可留空）"
               placeholderTextColor={palette.textTertiary}
               style={[styles.modalInput, { color: palette.text, backgroundColor: palette.cardAlt }]}
             />
@@ -476,16 +505,16 @@ export default function PlaylistScreen() {
                 fontSize={14}
                 fontWeight="600"
                 pressStyle={{ opacity: 0.6 }}
-                onPress={() => setRenameOpen(false)}>
+                onPress={() => setEditorOpen(false)}>
                 取消
               </Text>
               <Text
-                color={renaming ? palette.textTertiary : palette.accent}
+                color={savingInfo ? palette.textTertiary : palette.accent}
                 fontSize={14}
                 fontWeight="700"
                 pressStyle={{ opacity: 0.6 }}
-                onPress={() => void handleRename()}>
-                {renaming ? '保存中…' : '保存'}
+                onPress={() => void handleSaveInfo()}>
+                {savingInfo ? '保存中…' : '保存'}
               </Text>
             </XStack>
           </YStack>
@@ -541,5 +570,11 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     paddingHorizontal: 14,
     fontSize: 15,
+  },
+  modalInputMulti: {
+    height: 76,
+    paddingTop: 12,
+    paddingBottom: 12,
+    textAlignVertical: 'top',
   },
 });

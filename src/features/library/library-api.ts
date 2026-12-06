@@ -15,6 +15,14 @@ export type LibraryPlaylist = {
   isLike: boolean;
   /** 歌单总版本号,改名/删除等写操作需要回传;接口未返回时为 0。 */
   totalVer: number;
+  /** 歌单简介。修改歌单时需回传,否则服务端会按空值覆盖。 */
+  intro: string;
+  /** 歌单标签,逗号分隔。 */
+  tags: string;
+  /** 歌单排序号。 */
+  sort: number;
+  /** 封面原始值(接口 pic 字段),自定义封面格式为 custom/<FileName>。 */
+  pic: string;
 };
 
 export const LIKE_PLAYLIST_NAME = '我喜欢';
@@ -44,15 +52,21 @@ export async function fetchLibraryPlaylists(): Promise<LibraryPlaylist[]> {
         return null;
       }
 
+      const pic = pickText(item.pic);
+
       return {
         listid,
         gid,
         name,
-        coverUrl: sizedImage(pickText(item.pic), 240),
+        coverUrl: sizedImage(pic, 240),
         count: pickNumber(item.count),
         isMine: pickStringLike(item.list_create_userid) === myUserid,
         isLike: name === LIKE_PLAYLIST_NAME,
         totalVer,
+        intro: pickText(item.intro),
+        tags: pickText(item.tags),
+        sort: pickNumber(item.sort),
+        pic,
       };
     })
     .filter((item): item is LibraryPlaylist => Boolean(item));
@@ -83,16 +97,42 @@ export async function deletePlaylist(
   ensureOk(response.body, '删除歌单失败');
 }
 
-/** 修改歌单名称(云歌单协议,需回传 total_ver)。 */
-export async function renamePlaylist(
-  listid: string,
-  name: string,
-  type: number,
-  totalVer: number
+/** 可修改的歌单字段，未提供的字段保持服务端原值。 */
+export type PlaylistInfoPatch = {
+  name?: string;
+  intro?: string;
+  tags?: string;
+  /** 自定义封面标识，格式 custom/<FileName>。 */
+  pic?: string;
+  sort?: number;
+};
+
+/**
+ * 修改歌单信息(名称/简介/标签/封面/排序)，云歌单协议，需回传 total_ver。
+ * 未在 patch 中出现的字段一律回传歌单当前值，
+ * 否则 playlist_update 会按空值覆盖，把简介和标签清掉。
+ */
+export async function updatePlaylistInfo(
+  playlist: Pick<LibraryPlaylist, 'listid' | 'isMine' | 'totalVer' | 'intro' | 'tags' | 'sort'>,
+  patch: PlaylistInfoPatch
 ): Promise<void> {
   await bootstrapMobileApi();
-  const response = await mobileApi.playlist_update({ listid, name, type, total_ver: totalVer });
-  ensureOk(response.body, '重命名失败');
+  const response = await mobileApi.playlist_update({
+    listid: playlist.listid,
+    type: playlist.isMine ? 0 : 1,
+    total_ver: playlist.totalVer,
+    intro: patch.intro ?? playlist.intro,
+    tags: patch.tags ?? playlist.tags,
+    sort: patch.sort ?? playlist.sort,
+    ...(patch.name !== undefined ? { name: patch.name } : {}),
+    ...(patch.pic !== undefined ? { pic: patch.pic } : {}),
+  });
+  ensureOk(response.body, '保存歌单信息失败');
+}
+
+/** 修改歌单名称（只改名，其余字段回传原值）。 */
+export async function renamePlaylist(playlist: LibraryPlaylist, name: string): Promise<void> {
+  await updatePlaylistInfo(playlist, { name });
 }
 
 /**

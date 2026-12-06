@@ -593,16 +593,113 @@ export const MARKET_PLUGINS: MarketPlugin[] = [
 ];
 
 /** 官方市场口径：在名称、描述、作者、ID 中做不分大小写的子串匹配。 */
-export function filterPlugins(keyword: string): MarketPlugin[] {
+export function filterPlugins(
+  keyword: string,
+  source: MarketPlugin[] = MARKET_PLUGINS
+): MarketPlugin[] {
   const needle = keyword.trim().toLowerCase();
   if (!needle) {
-    return MARKET_PLUGINS;
+    return source;
   }
 
-  return MARKET_PLUGINS.filter((plugin) =>
+  return source.filter((plugin) =>
     [plugin.name, plugin.description, plugin.author, plugin.id]
       .join(' ')
       .toLowerCase()
       .includes(needle)
   );
+}
+
+/** 官方插件清单直链；与内置快照同源，用于跟随上游上新。 */
+export const MARKET_DATA_URL =
+  'https://raw.githubusercontent.com/MoeKoeMusic/MoeKoeMusic-Plugins/main/plugins.json';
+
+const PERMISSION_KEYS: PluginPermissionKey[] = [
+  'networkAccess',
+  'fileAccess',
+  'binaryContent',
+  'storageAccess',
+];
+
+function text(value: unknown): string {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+/** 把官方 plugins.json 的单条记录规范成 MarketPlugin，缺 id/name 的条目丢弃。 */
+function normalizeMarketPlugin(raw: unknown): MarketPlugin | null {
+  if (!raw || typeof raw !== 'object') {
+    return null;
+  }
+
+  const item = raw as Record<string, unknown>;
+  const id = text(item.id);
+  const name = text(item.name);
+  if (!id || !name) {
+    return null;
+  }
+
+  const permissions = PERMISSION_KEYS.filter((key) => item[key] === true);
+  const version = text(item.version);
+  const author = text(item.author);
+  // 官方清单把审核快照放在 snapshot 对象里，顶层没有 snapshotUrl
+  const snapshot =
+    item.snapshot && typeof item.snapshot === 'object'
+      ? (item.snapshot as Record<string, unknown>)
+      : null;
+
+  return {
+    id,
+    name,
+    description: text(item.description),
+    iconUrl: text(item.iconUrl),
+    version,
+    minVersion: text(item.minversion) || text(item.minVersion),
+    author,
+    repositoryUrl: text(item.repositoryUrl),
+    snapshotUrl: text(item.snapshotUrl) || (snapshot ? text(snapshot.snapshotUrl) : ''),
+    issueUrl: text(item.approvedIssueUrl) || text(item.issueUrl),
+    downloadUrl: text(item.downloadUrl),
+    permissions,
+  };
+}
+
+/** 解析官方清单；任何解析异常都抛错，由调用方回落到内置快照。 */
+export function parseMarketPlugins(raw: unknown): MarketPlugin[] {
+  const list = Array.isArray(raw)
+    ? raw
+    : raw && typeof raw === 'object' && Array.isArray((raw as Record<string, unknown>).plugins)
+      ? ((raw as Record<string, unknown>).plugins as unknown[])
+      : [];
+
+  const parsed = list
+    .map(normalizeMarketPlugin)
+    .filter((item): item is MarketPlugin => item !== null);
+
+  if (!parsed.length) {
+    throw new Error('插件清单为空');
+  }
+
+  // 去重：同一 id 只保留第一条
+  const seen = new Set<string>();
+  return parsed.filter((item) => {
+    if (seen.has(item.id)) return false;
+    seen.add(item.id);
+    return true;
+  });
+}
+
+/** 拉取官方清单，超时或内容异常都会抛错。 */
+export async function fetchMarketPlugins(timeoutMs = 8000): Promise<MarketPlugin[]> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const response = await fetch(MARKET_DATA_URL, { signal: controller.signal });
+    if (!response.ok) {
+      throw new Error(`插件清单请求失败：${response.status}`);
+    }
+    return parseMarketPlugins(await response.json());
+  } finally {
+    clearTimeout(timer);
+  }
 }

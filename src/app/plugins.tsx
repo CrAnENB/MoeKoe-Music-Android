@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Image, Linking, ScrollView, StyleSheet, TextInput } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text, View, XStack, YStack } from 'tamagui';
@@ -8,8 +8,10 @@ import { Text, View, XStack, YStack } from 'tamagui';
 import { showToast } from '@/components/ui/toast';
 import { MaxContentWidth } from '@/constants/theme';
 import {
+  fetchMarketPlugins,
   filterPlugins,
   MARKET_HOME_URL,
+  MARKET_PLUGINS,
   MARKET_REPO_URL,
   PERMISSION_LABELS,
   PLUGIN_PAGE_SIZE,
@@ -166,8 +168,24 @@ export default function PluginsScreen() {
   const insets = useSafeAreaInsets();
   const [keyword, setKeyword] = useState('');
   const [page, setPage] = useState(1);
+  const [plugins, setPlugins] = useState(MARKET_PLUGINS);
 
-  const filtered = useMemo(() => filterPlugins(keyword), [keyword]);
+  // 先显示内置快照,拉到官方最新清单后替换;断网或格式异常保持快照不动。
+  useEffect(() => {
+    let cancelled = false;
+    void fetchMarketPlugins()
+      .then((latest) => {
+        if (!cancelled) {
+          setPlugins(latest);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const filtered = useMemo(() => filterPlugins(keyword, plugins), [keyword, plugins]);
   const totalPages = Math.max(1, Math.ceil(filtered.length / PLUGIN_PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
   const visible = filtered.slice((currentPage - 1) * PLUGIN_PAGE_SIZE, currentPage * PLUGIN_PAGE_SIZE);

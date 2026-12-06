@@ -467,6 +467,10 @@ export function TrackActionsSheet({
             isMine: true,
             isLike: false,
             totalVer: 0,
+            intro: '',
+            tags: '',
+            sort: 0,
+            pic: '',
           };
           void run(`add-${listid}`, async () => {
             await libraryActions.addToPlaylist(created, [track]);

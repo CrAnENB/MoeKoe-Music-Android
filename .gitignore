@@ -8,7 +8,7 @@ api/node_modules/
 # Expo
 .expo/
 dist/
-dist-verify/
+dist-*/
 web-build/
 
 # Native

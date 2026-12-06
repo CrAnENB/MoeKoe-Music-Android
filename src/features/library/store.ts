@@ -11,7 +11,9 @@ import {
   fetchPlaylistTrackRefs,
   removeTracksFromPlaylist,
   renamePlaylist as renamePlaylistApi,
+  updatePlaylistInfo as updatePlaylistInfoApi,
   type LibraryPlaylist,
+  type PlaylistInfoPatch,
 } from './library-api';
 
 export type LibraryStatus = 'idle' | 'loading' | 'ready' | 'error';
@@ -309,10 +311,37 @@ export const libraryActions = {
       throw new Error('歌单名称不能为空');
     }
 
-    await renamePlaylistApi(playlist.listid, trimmed, playlist.isMine ? 0 : 1, playlist.totalVer);
+    await renamePlaylistApi(playlist, trimmed);
     setState({
       playlists: state.playlists.map((item) =>
         item.listid === playlist.listid ? { ...item, name: trimmed } : item
+      ),
+    });
+  },
+
+  /** 修改歌单简介/标签/名称,成功后同步本地列表。 */
+  async updatePlaylistInfo(playlist: LibraryPlaylist, patch: PlaylistInfoPatch): Promise<void> {
+    if (!isLoggedIn()) {
+      throw new Error('请先登录');
+    }
+
+    const nextName = patch.name === undefined ? undefined : patch.name.trim();
+    if (nextName !== undefined && !nextName) {
+      throw new Error('歌单名称不能为空');
+    }
+
+    const applied: PlaylistInfoPatch = { ...patch, name: nextName };
+    await updatePlaylistInfoApi(playlist, applied);
+    setState({
+      playlists: state.playlists.map((item) =>
+        item.listid === playlist.listid
+          ? {
+              ...item,
+              name: nextName ?? item.name,
+              intro: applied.intro ?? item.intro,
+              tags: applied.tags ?? item.tags,
+            }
+          : item
       ),
     });
   },

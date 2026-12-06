@@ -7,9 +7,11 @@ import {
   type AudioStatus,
 } from 'expo-audio';
 import { useSyncExternalStore } from 'react';
+import NetInfo from '@react-native-community/netinfo';
 
 import { isLoggedIn } from '@/features/account/user-api';
 import { recordPlayed } from '@/features/history/local';
+import { getSettings } from '@/features/settings/store';
 import { sizedImage } from '@/lib/format';
 import { bootstrapMobileApi, mobileApi } from '@/lib/kugou-api';
 
@@ -28,6 +30,8 @@ export type PlayerState = {
   /** 播放倍速,换曲后保持当前设定。 */
   rate: number;
   error: string;
+  /** 被"仅 Wi-Fi 播放"拦下的说明;空串表示未被拦。 */
+  blockedReason: string;
   lyrics: LyricLine[];
   lyricsStatus: LyricsStatus;
 };
@@ -35,6 +39,13 @@ export type PlayerState = {
 export type ProgressState = {
   positionMs: number;
   durationMs: number;
+};
+
+export type SleepState = {
+  /** 定时关闭的绝对时间戳(ms),null 表示未启用。 */
+  deadlineMs: number | null;
+  /** 剩余毫秒,约每秒刷新,0 表示未启用。 */
+  remainingMs: number;
 };
 
 const INITIAL_PLAYER_STATE: PlayerState = {
@@ -47,6 +58,7 @@ const INITIAL_PLAYER_STATE: PlayerState = {
   mode: 'sequence',
   rate: 1,
   error: '',
+  blockedReason: '',
   lyrics: [],
   lyricsStatus: 'idle',
 };
@@ -54,6 +66,11 @@ const INITIAL_PLAYER_STATE: PlayerState = {
 const INITIAL_PROGRESS_STATE: ProgressState = {
   positionMs: 0,
   durationMs: 0,
+};
+
+const INITIAL_SLEEP_STATE: SleepState = {
+  deadlineMs: null,
+  remainingMs: 0,
 };
 
 function createStore<T extends object>(initial: T) {
@@ -92,11 +109,14 @@ function createStore<T extends object>(initial: T) {
 
 const playerStore = createStore(INITIAL_PLAYER_STATE);
 const progressStore = createStore(INITIAL_PROGRESS_STATE);
+const sleepStore = createStore(INITIAL_SLEEP_STATE);
 
 let audioPlayer: AudioPlayer | null = null;
 let loadSequence = 0;
 let failStreak = 0;
 let advanceTimer: ReturnType<typeof setTimeout> | null = null;
+let sleepOffTimer: ReturnType<typeof setTimeout> | null = null;
+let sleepTickTimer: ReturnType<typeof setInterval> | null = null;
 // 每次“建立新队列”都会自增；后台补齐歌单剩余曲目时靠它判断队列是否已被替换。
 let queueGeneration = 0;
 
@@ -152,8 +172,33 @@ function handlePlaybackStatus(status: AudioStatus) {
   }
 }
 
+/** 清空定时关闭的全部计时器与状态,不影响播放。 */
+function clearSleepTimer() {
+  if (sleepOffTimer) {
+    clearTimeout(sleepOffTimer);
+    sleepOffTimer = null;
+  }
+
+  if (sleepTickTimer) {
+    clearInterval(sleepTickTimer);
+    sleepTickTimer = null;
+  }
+
+  const { deadlineMs } = sleepStore.getState();
+  if (deadlineMs !== null) {
+    sleepStore.setState(INITIAL_SLEEP_STATE);
+  }
+}
 function handleTrackFinished() {
   const { mode, queue } = playerStore.getState();
+
+  if (!getSettings().autoNext) {
+    // 关闭自动续播:停在当前曲目末尾,不切歌、不循环
+    const player = ensureAudioPlayer();
+    void player.seekTo(0);
+    player.pause();
+    return;
+  }
 
   if (mode === 'single' || queue.length <= 1) {
     const player = ensureAudioPlayer();
@@ -216,10 +261,23 @@ async function loadTrackAt(
     track,
     loading: true,
     error: '',
+    blockedReason: '',
     lyrics: [],
     lyricsStatus: 'idle',
   });
   progressStore.setState({ positionMs: options?.resumeAtMs ?? 0, durationMs: track.durationMs ?? 0 });
+
+  // "仅 Wi-Fi 播放":移动流量下不自动起播,只把曲目载入队列等用户确认。
+  let allowAutoplay = options?.autoplay !== false;
+  if (allowAutoplay && getSettings().wifiOnly) {
+    const network = await NetInfo.fetch();
+    if (network.type !== 'wifi') {
+      allowAutoplay = false;
+      if (sequence === loadSequence) {
+        playerStore.setState({ blockedReason: '仅 Wi-Fi 播放已开启，当前为移动网络' });
+      }
+    }
+  }
 
   try {
     const source = await resolveSongSource(track);
@@ -241,7 +299,7 @@ async function loadTrackAt(
       // 换源后回到原进度;必须在 replace 之后、play 之前设定
       void player.seekTo(options.resumeAtMs / 1000);
     }
-    if (options?.autoplay !== false) {
+    if (allowAutoplay) {
       player.play();
     }
 
@@ -501,6 +559,31 @@ export const playerActions = {
     return next;
   },
 
+  /**
+   * 定时关闭。minutes 为 null 或 <=0 时取消。
+   * 到点仅暂停,不清队列、不改播放模式,便于下次直接继续。
+   */
+  setSleepTimer(minutes: number | null) {
+    clearSleepTimer();
+
+    if (!minutes || minutes <= 0) {
+      return;
+    }
+
+    const totalMs = Math.round(minutes * 60_000);
+    const deadlineMs = Date.now() + totalMs;
+    sleepStore.setState({ deadlineMs, remainingMs: totalMs });
+
+    sleepOffTimer = setTimeout(() => {
+      clearSleepTimer();
+      playerActions.pause();
+    }, totalMs);
+
+    sleepTickTimer = setInterval(() => {
+      sleepStore.setState({ remainingMs: Math.max(0, deadlineMs - Date.now()) });
+    }, 1000);
+  },
+
   async jumpTo(index: number, options?: { autoplay?: boolean; resumeAtMs?: number }) {
     const { queue } = playerStore.getState();
     if (index < 0 || index >= queue.length) {
@@ -538,6 +621,7 @@ export const playerActions = {
   clearQueue() {
     loadSequence += 1;
     queueGeneration += 1;
+    clearSleepTimer();
     if (advanceTimer) {
       clearTimeout(advanceTimer);
       advanceTimer = null;
@@ -575,6 +659,14 @@ export function usePlayerProgress(): ProgressState {
     progressStore.subscribe,
     progressStore.getState,
     progressStore.getInitialState
+  );
+}
+
+export function usePlayerSleep(): SleepState {
+  return useSyncExternalStore(
+    sleepStore.subscribe,
+    sleepStore.getState,
+    sleepStore.getInitialState
   );
 }
 

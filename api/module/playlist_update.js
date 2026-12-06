@@ -15,10 +15,20 @@ module.exports = (params, useAxios) => {
     total_ver: Number(params.total_ver || 0),
     listid: Number(params.listid),
     type: Number(params.type || 0),
-    sort: Number(params.sort || 0),
-    tags: params.tags || '',
-    intro: params.intro || '',
   };
+
+  // 只在调用方显式给出时才写，避免"只改名"把简介/标签/排序一起清空。
+  if (params.sort !== undefined) {
+    dataMap.sort = Number(params.sort || 0);
+  }
+
+  if (params.tags !== undefined) {
+    dataMap.tags = params.tags;
+  }
+
+  if (params.intro !== undefined) {
+    dataMap.intro = params.intro;
+  }
 
   if (params.name) {
     dataMap.name = params.name;

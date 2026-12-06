@@ -26,12 +26,19 @@ import { Artwork } from '@/components/ui/artwork';
 import { LyricsView } from '@/components/ui/lyrics-view';
 import { QualitySheet } from '@/components/ui/quality-sheet';
 import { QueueSheet } from '@/components/ui/queue-sheet';
+import { SleepTimerSheet } from '@/components/ui/sleep-timer-sheet';
 import { showToast, ToastHost } from '@/components/ui/toast';
 import { TrackActionsSheet } from '@/components/ui/track-actions-sheet';
 import { isLoggedIn } from '@/features/account/user-api';
 import { libraryActions, useIsLiked } from '@/features/library/store';
 import { getQualityTag, type AudioQuality } from '@/features/player/quality';
-import { playerActions, usePlayer, usePlayerProgress, usePlayerProgressSelector } from '@/features/player/store';
+import {
+  playerActions,
+  usePlayer,
+  usePlayerProgress,
+  usePlayerProgressSelector,
+  usePlayerSleep,
+} from '@/features/player/store';
 import type { PlayMode } from '@/features/player/types';
 import { settingsActions, useQuality } from '@/features/settings/store';
 import { useIsDark, usePalette } from '@/hooks/use-palette';
@@ -160,10 +167,13 @@ export default function PlayerScreen() {
   const [likeBusy, setLikeBusy] = useState(false);
   const [lyricsMounted, setLyricsMounted] = useState(false);
   const [qualityOpen, setQualityOpen] = useState(false);
+  const [sleepOpen, setSleepOpen] = useState(false);
   const quality = useQuality();
+  const sleep = usePlayerSleep();
   const pagerRef = useRef<ScrollView>(null);
 
-  const { track, playing, loading, buffering, mode, rate, error, lyrics, lyricsStatus } = player;
+  const { track, playing, loading, buffering, mode, rate, error, blockedReason, lyrics, lyricsStatus } =
+    player;
   const liked = useIsLiked(track?.hash);
 
   useEffect(() => {
@@ -315,6 +325,24 @@ export default function PlayerScreen() {
             </XStack>
           </YStack>
           <XStack
+            minWidth={44}
+            height={40}
+            paddingHorizontal={10}
+            alignItems="center"
+            justifyContent="center"
+            borderRadius={20}
+            transition="quickest"
+            pressStyle={{ opacity: 0.6, scale: 0.94 }}
+            accessibilityLabel="定时关闭"
+            onPress={() => setSleepOpen(true)}>
+            <Text
+              color={sleep.deadlineMs ? palette.accent : palette.textSecondary}
+              fontSize={11.5}
+              fontWeight="700">
+              {sleep.deadlineMs ? `${Math.max(1, Math.ceil(sleep.remainingMs / 60_000))}分` : '定时'}
+            </Text>
+          </XStack>
+          <XStack
             width={44}
             height={40}
             alignItems="center"
@@ -380,6 +408,21 @@ export default function PlayerScreen() {
                   <Ionicons name="alert-circle" size={13} color={palette.danger} />
                   <Text color={palette.danger} fontSize={12}>
                     {error}
+                  </Text>
+                </XStack>
+              ) : null}
+              {!error && blockedReason ? (
+                <XStack
+                  alignItems="center"
+                  gap={6}
+                  marginTop={4}
+                  paddingHorizontal={13}
+                  paddingVertical={7}
+                  borderRadius={999}
+                  backgroundColor={palette.cardAlt}>
+                  <Ionicons name="wifi-outline" size={13} color={palette.textSecondary} />
+                  <Text color={palette.textSecondary} fontSize={12}>
+                    {blockedReason}
                   </Text>
                 </XStack>
               ) : null}
@@ -527,6 +570,13 @@ export default function PlayerScreen() {
         onSelect={handleQualitySelect}
       />
       <QueueSheet open={queueOpen} onOpenChange={setQueueOpen} />
+      <SleepTimerSheet
+        open={sleepOpen}
+        onOpenChange={setSleepOpen}
+        deadlineMs={sleep.deadlineMs}
+        remainingMs={sleep.remainingMs}
+        onSelect={(minutes) => playerActions.setSleepTimer(minutes)}
+      />
       <TrackActionsSheet
         open={actionsOpen}
         onOpenChange={setActionsOpen}
