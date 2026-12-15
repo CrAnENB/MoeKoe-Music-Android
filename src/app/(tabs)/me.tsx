@@ -527,9 +527,8 @@ export default function MeScreen() {
           <YStack items="center" gap="4" py="10" px="5" rounded="2xl" bg="color-2" borderWidth={1} borderColor="border-color">
             <Image
               source={require('@/assets/images/icon.png')}
-              w={66}
-              h={66}
-              rounded="2xl"
+              style={{ width: 66, height: 66, borderRadius: 20 }}
+              resizeMode="cover"
             />
             <YStack items="center" gap="1-5">
               <SizableText color="color" fontSize={19} fontWeight="800">

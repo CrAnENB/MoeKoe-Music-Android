@@ -1,10 +1,6 @@
-import type { SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { decodeHTML } from 'entities';
-import { useMemo, useRef, useState } from 'react';
-import ReorderableList, {
-  type ReorderableListRenderItemInfo,
-  type ReorderableListReorderEvent,
-} from 'react-native-reorderable-list';
+import { useMemo, useState } from 'react';
+import { FlatList } from 'react-native';
 import {
   Avatar,
   Button,
@@ -19,6 +15,7 @@ import {
   YStack,
 } from 'tamagui';
 
+import { showToast } from '@/components/ui/toast';
 import { playerActions, usePlayer } from '@/features/player/store';
 import { settingsActions, useSettings } from '@/features/settings/store';
 import {
@@ -35,17 +32,10 @@ import {
 
 import { QueueRow, type QueueRowData } from './queue-row';
 
-const ITEM_LAYOUT = (_: unknown, index: number) => ({
-  length: 58,
-  offset: 58 * index,
-  index,
-});
-
 export function PlayerQueueView({ onShare }: { onShare: () => void }) {
   const { queue, index, mode, track } = usePlayer();
   const { autoNext } = useSettings();
   const [queueSearch, setQueueSearch] = useState('');
-  const openRowRef = useRef<SwipeableMethods | null>(null);
 
   const filteredTracks = useMemo(() => {
     const keyword = queueSearch.trim().toLowerCase();
@@ -60,32 +50,10 @@ export function PlayerQueueView({ onShare }: { onShare: () => void }) {
     );
   }, [queue, queueSearch]);
 
-  const handleOpenRow = (ref: SwipeableMethods) => {
-    if (openRowRef.current && openRowRef.current !== ref) {
-      openRowRef.current.close();
-    }
-    openRowRef.current = ref;
-  };
-
-  const handleCloseRow = (ref: SwipeableMethods) => {
-    if (openRowRef.current === ref) {
-      openRowRef.current = null;
-    }
-  };
-
   const queueData: QueueRowData[] = filteredTracks.map((item) => ({
     ...item,
     key: item.track.hash || `track-${item.originalIndex}`,
   }));
-
-  const renderItem = ({ item }: ReorderableListRenderItemInfo<QueueRowData>) => (
-    <QueueRow
-      item={item}
-      isCurrentTrack={item.originalIndex === index}
-      onOpenRow={handleOpenRow}
-      onCloseRow={handleCloseRow}
-    />
-  );
 
   const shuffleOn = mode === 'shuffle';
   const repeatOn = mode === 'single';
@@ -238,27 +206,20 @@ export function PlayerQueueView({ onShare }: { onShare: () => void }) {
       </XStack>
 
       {queueData.length > 0 ? (
-        <ReorderableList<QueueRowData>
+        <FlatList
           data={queueData}
           keyExtractor={(item) => item.key}
-          renderItem={renderItem}
-          getItemLayout={ITEM_LAYOUT}
-          initialNumToRender={12}
-          maxToRenderPerBatch={8}
-          windowSize={5}
-          updateCellsBatchingPeriod={50}
-          shouldUpdateActiveItem
-          onReorder={({ from, to }: ReorderableListReorderEvent) => {
-            // 搜索过滤后的索引与真实队列不一致，过滤期间不落库。
-            if (searching || from === to) {
-              return;
-            }
-            const fromRow = queueData[from];
-            const toRow = queueData[to];
-            if (fromRow && toRow) {
-              playerActions.moveAt(fromRow.originalIndex, toRow.originalIndex);
-            }
-          }}
+          renderItem={({ item }) => (
+            <QueueRow
+              item={item}
+              isCurrentTrack={item.originalIndex === index}
+              onPlay={() => void playerActions.jumpTo(item.originalIndex, { autoplay: true })}
+              onRemove={() => {
+                playerActions.removeAt(item.originalIndex);
+                showToast('已从队列移除');
+              }}
+            />
+          )}
           showsVerticalScrollIndicator={false}
           ItemSeparatorComponent={() => <Separator h={6} />}
           contentContainerStyle={{ paddingBottom: 16 }}
