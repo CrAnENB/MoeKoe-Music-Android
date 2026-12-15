@@ -1,13 +1,13 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useEffect, useState } from 'react';
 import { StatusBar, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Spinner, Text, View, XStack, YStack } from 'tamagui';
+import { Button, SizableText, Spinner, View, XStack, YStack } from 'tamagui';
 
 import { fetchMvUrl } from '@/features/mv/mv-api';
 import { playerActions } from '@/features/player/store';
+import { ChevronDown as ChevronDownIcon, CloudOff as CloudOffIcon } from '@/icons';
 
 export default function MvScreen() {
   const router = useRouter();
@@ -74,34 +74,36 @@ export default function MvScreen() {
         left={12}
         right={12}
         zIndex={10}
-        alignItems="center"
-        gap={10}>
-        <XStack
-          width={38}
-          height={38}
-          borderRadius={19}
-          alignItems="center"
-          justifyContent="center"
-          backgroundColor="rgba(0,0,0,0.45)"
-          opacity="press:0.6" scale="press:0.94" 
-          onPress={() => router.back()}>
-          <Ionicons name="chevron-back" size={22} color="#FFFFFF" />
-        </XStack>
-        <Text flex={1} color="#FFFFFF" fontSize={16} fontWeight="600" numberOfLines={1}>
+        items="center"
+        gap="2-5">
+        <Button
+          size="sm"
+          circular
+          variant="quiet"
+          w={40}
+          h={40}
+          bg="rgba(0,0,0,0.45)"
+          scale="press:0.9"
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}>
+          <View rotate="90deg">
+            <ChevronDownIcon size={22} color="#FFFFFF" />
+          </View>
+        </Button>
+        <SizableText flex={1} color="#FFFFFF" fontSize={16} fontWeight="600" numberOfLines={1}>
           {title}
-        </Text>
+        </SizableText>
       </XStack>
 
       {loading ? (
-        <YStack flex={1} alignItems="center" justifyContent="center">
+        <YStack flex={1} items="center" justify="center">
           <Spinner size="large" color="#FFFFFF" />
         </YStack>
       ) : error ? (
-        <YStack flex={1} alignItems="center" justifyContent="center" gap={14} paddingHorizontal={32}>
-          <Ionicons name="cloud-offline-outline" size={40} color="rgba(255,255,255,0.7)" />
-          <Text color="rgba(255,255,255,0.7)" fontSize={14} textAlign="center">
+        <YStack flex={1} items="center" justify="center" gap="3-5" px="8">
+          <CloudOffIcon size={40} color="rgba(255,255,255,0.7)" />
+          <SizableText color="rgba(255,255,255,0.7)" fontSize={14} text="center">
             {error}
-          </Text>
+          </SizableText>
         </YStack>
       ) : videoUrl ? (
         <VideoView

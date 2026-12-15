@@ -1,9 +1,6 @@
-import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
-import { StyleSheet, View } from 'react-native';
-
-import { usePalette } from '@/hooks/use-palette';
+import { StyleSheet } from 'react-native';
+import { View } from 'tamagui';
 
 type ArtworkProps = {
   uri: string | null | undefined;
@@ -14,38 +11,21 @@ type ArtworkProps = {
 };
 
 export function Artwork({ uri, size, radius = 14, circle = false }: ArtworkProps) {
-  const palette = usePalette();
   const frameStyle = size
     ? { width: size, height: size, borderRadius: circle ? size / 2 : radius }
     : { width: '100%' as const, aspectRatio: 1, borderRadius: radius };
 
-  if (!uri) {
-    const iconSize = size ? Math.max(16, Math.round(size * 0.38)) : 34;
-    return (
-      <LinearGradient
-        colors={[palette.placeholderStart, palette.placeholderEnd]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[styles.placeholder, frameStyle]}>
-        <Ionicons name="musical-notes" size={iconSize} color={palette.textTertiary} />
-      </LinearGradient>
-    );
-  }
-
   return (
-    <View style={[styles.frame, frameStyle, { backgroundColor: palette.cardAlt }]}>
-      <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
+    <View style={[styles.frame, frameStyle]} bg="color-3" overflow="hidden">
+      {uri ? (
+        <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   frame: {
-    overflow: 'hidden',
-  },
-  placeholder: {
-    alignItems: 'center',
-    justifyContent: 'center',
     overflow: 'hidden',
   },
 });

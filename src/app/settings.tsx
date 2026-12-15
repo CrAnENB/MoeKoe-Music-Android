@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
@@ -6,20 +5,21 @@ import * as Updates from 'expo-updates';
 import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Switch } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Text, View, XStack, YStack } from 'tamagui';
+import { H2, SizableText, View, XStack, YStack } from 'tamagui';
 
+import { BackButton } from '@/components/sleek';
 import { DisclaimerSheet } from '@/components/ui/disclaimer-sheet';
 import { QualitySheet } from '@/components/ui/quality-sheet';
 import { SectionHeader } from '@/components/ui/section-header';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { showToast } from '@/components/ui/toast';
-import { MaxContentWidth } from '@/constants/theme';
 import { isLoggedIn } from '@/features/account/user-api';
 import { resetVipClaim } from '@/features/account/vip-claim';
 import { libraryActions } from '@/features/library/store';
 import { getQualityTag, type AudioQuality } from '@/features/player/quality';
 import { settingsActions, useSettings, type ThemeMode } from '@/features/settings/store';
 import { usePalette } from '@/hooks/use-palette';
+import { ArrowRight as ArrowRightIcon } from '@/icons';
 import { clearApiSession } from '@/lib/kugou-api';
 
 const THEME_MODE_OPTIONS = [
@@ -32,7 +32,7 @@ function SettingsRow({
   label,
   value,
   danger,
-  icon,
+  arrow,
   onPress,
   switchValue,
   onSwitchChange,
@@ -40,34 +40,35 @@ function SettingsRow({
   label: string;
   value?: string;
   danger?: boolean;
-  icon?: keyof typeof Ionicons.glyphMap;
+  arrow?: boolean;
   onPress?: () => void;
   switchValue?: boolean;
   onSwitchChange?: (value: boolean) => void;
 }) {
   const palette = usePalette();
+  const interactive = Boolean(onPress) || Boolean(onSwitchChange);
 
   return (
     <XStack
-      alignItems="center"
-      height={48}
-      paddingHorizontal={14}
-      gap={10}
-      transition="quickest"
-       
+      items="center"
+      h={50}
+      px="3-5"
+      gap="2-5"
+      rounded="xl"
+      bg={interactive ? 'hover:color-3 press:color-4' : undefined}
+      cursor={interactive ? 'pointer' : undefined}
       onPress={onPress}>
-      <Text
+      <SizableText
         flex={1}
-        color={danger ? palette.danger : palette.text}
+        color={danger ? palette.danger : 'color'}
         fontSize={14.5}
-        fontWeight={danger ? '600' : '500'}
-        textAlign={danger && !value && !icon ? 'center' : undefined}>
+        fontWeight={danger ? '600' : '500'}>
         {label}
-      </Text>
+      </SizableText>
       {value ? (
-        <Text color={palette.textTertiary} fontSize={13}>
+        <SizableText color="color-9" fontSize={13}>
           {value}
-        </Text>
+        </SizableText>
       ) : null}
       {onSwitchChange ? (
         <Switch
@@ -77,15 +78,20 @@ function SettingsRow({
           thumbColor={switchValue ? palette.accent : palette.textTertiary}
         />
       ) : null}
-      {icon ? (
-        <Ionicons name={icon} size={18} color={palette.textTertiary} />
-      ) : null}
+      {arrow ? <ArrowRightIcon size={16} color="color-9" /> : null}
     </XStack>
   );
 }
 
+function SettingsGroup({ children }: { children: React.ReactNode }) {
+  return (
+    <YStack bg="color-2" rounded="2xl" p="1" gap="0">
+      {children}
+    </YStack>
+  );
+}
+
 export default function SettingsScreen() {
-  const palette = usePalette();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { themeMode, quality, wifiOnly, autoNext } = useSettings();
@@ -165,196 +171,111 @@ export default function SettingsScreen() {
   }
 
   return (
-    <View flex={1} backgroundColor={palette.background}>
+    <View flex={1} bg="background">
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
         <YStack
-          alignSelf="center"
+          self="center"
           width="100%"
-          maxWidth={MaxContentWidth}
-          paddingHorizontal={16}
-          paddingTop={insets.top + 10}
-          gap={18}>
-          <XStack alignItems="center" gap={12}>
-            <XStack
-              width={38}
-              height={38}
-              borderRadius={19}
-              alignItems="center"
-              justifyContent="center"
-              backgroundColor={palette.card}
-              borderWidth={StyleSheet.hairlineWidth}
-              borderColor={palette.border}
-              transition="quickest"
-              opacity="press:0.7" scale="press:0.96" 
-              onPress={() => router.back()}>
-              <Ionicons name="chevron-back" size={20} color={palette.text} />
-            </XStack>
-            <Text color={palette.text} fontSize={26} fontWeight="800" letterSpacing={0.3}>
-              设置
-            </Text>
-          </XStack>
+          maxWidth={800}
+          px="4"
+          pt={insets.top + 4}
+          gap="4">
+          <BackButton />
+          <H2 fontSize={26} fontWeight="800" letterSpacing={-0.4}>
+            设置
+          </H2>
 
-          <YStack gap={10}>
+          <YStack gap="2-5">
             <SectionHeader title="外观" />
-            <YStack
-              backgroundColor={palette.card}
-              borderRadius={20}
-              borderWidth={StyleSheet.hairlineWidth}
-              borderColor={palette.border}
-              padding={14}
-              gap={14}>
-              <YStack gap={10}>
-                <Text color={palette.textSecondary} fontSize={13} fontWeight="600">
-                  深色模式
-                </Text>
-                <SegmentedControl
-                  options={THEME_MODE_OPTIONS}
-                  value={themeMode}
-                  onChange={settingsActions.setThemeMode}
-                />
-              </YStack>
+            <YStack bg="color-2" rounded="2xl" p="3-5" gap="2-5">
+              <SizableText color="color-10" fontSize={13} fontWeight="600">
+                深色模式
+              </SizableText>
+              <SegmentedControl
+                options={THEME_MODE_OPTIONS}
+                value={themeMode}
+                onChange={settingsActions.setThemeMode}
+              />
             </YStack>
           </YStack>
 
-          <YStack gap={10}>
+          <YStack gap="2-5">
             <SectionHeader title="播放设置" />
-            <YStack
-              backgroundColor={palette.card}
-              borderRadius={20}
-              borderWidth={StyleSheet.hairlineWidth}
-              borderColor={palette.border}
-              paddingVertical={4}
-              overflow="hidden">
+            <SettingsGroup>
               <SettingsRow
                 label="默认音质"
                 value={getQualityTag(quality)}
-                icon="chevron-forward"
+                arrow
                 onPress={() => setQualityOpen(true)}
               />
-              <View
-                height={StyleSheet.hairlineWidth}
-                backgroundColor={palette.border}
-                marginHorizontal={14}
-              />
+              <View h={StyleSheet.hairlineWidth} bg="border-color" mx="3-5" />
               <SettingsRow
                 label="仅 Wi-Fi 播放"
                 switchValue={wifiOnly}
                 onSwitchChange={(next) => settingsActions.setWifiOnly(next)}
               />
-              <View
-                height={StyleSheet.hairlineWidth}
-                backgroundColor={palette.border}
-                marginHorizontal={14}
-              />
+              <View h={StyleSheet.hairlineWidth} bg="border-color" mx="3-5" />
               <SettingsRow
                 label="自动播放下一首"
                 switchValue={autoNext}
                 onSwitchChange={(next) => settingsActions.setAutoNext(next)}
               />
-            </YStack>
-            <Text color={palette.textTertiary} fontSize={11.5} lineHeight={17} paddingHorizontal={4}>
+            </SettingsGroup>
+            <SizableText color="color-9" fontSize={11.5} lineHeight={17} px="1">
               无损及以上音质占用流量更多，部分歌曲受账号权限限制；不可用时自动降级。
               开启「仅 Wi-Fi 播放」后，移动网络下点歌不会自动起播。
-            </Text>
+            </SizableText>
           </YStack>
 
-          <YStack gap={10}>
+          <YStack gap="2-5">
             <SectionHeader title="通用" />
-            <YStack
-              backgroundColor={palette.card}
-              borderRadius={20}
-              borderWidth={StyleSheet.hairlineWidth}
-              borderColor={palette.border}
-              paddingVertical={4}
-              overflow="hidden">
+            <SettingsGroup>
               <SettingsRow label="版本" value={version ? `v${version}` : '—'} />
-              <View
-                height={StyleSheet.hairlineWidth}
-                backgroundColor={palette.border}
-                marginHorizontal={14}
-              />
+              <View h={StyleSheet.hairlineWidth} bg="border-color" mx="3-5" />
               <SettingsRow
                 label="检查更新"
                 value={checking ? '检查中…' : undefined}
-                icon="cloud-download-outline"
+                arrow
                 onPress={() => void handleCheckUpdate()}
               />
-              <View
-                height={StyleSheet.hairlineWidth}
-                backgroundColor={palette.border}
-                marginHorizontal={14}
-              />
+              <View h={StyleSheet.hairlineWidth} bg="border-color" mx="3-5" />
               <SettingsRow
                 label="用户协议"
-                icon="document-text-outline"
+                arrow
                 onPress={() => router.push('/terms?type=user')}
               />
-              <View
-                height={StyleSheet.hairlineWidth}
-                backgroundColor={palette.border}
-                marginHorizontal={14}
-              />
+              <View h={StyleSheet.hairlineWidth} bg="border-color" mx="3-5" />
               <SettingsRow
                 label="隐私政策"
-                icon="shield-checkmark-outline"
+                arrow
                 onPress={() => router.push('/terms?type=privacy')}
               />
-              <View
-                height={StyleSheet.hairlineWidth}
-                backgroundColor={palette.border}
-                marginHorizontal={14}
-              />
-              <SettingsRow
-                label="插件市场"
-                icon="extension-puzzle-outline"
-                onPress={() => router.push('/plugins')}
-              />
-              <View
-                height={StyleSheet.hairlineWidth}
-                backgroundColor={palette.border}
-                marginHorizontal={14}
-              />
-              <SettingsRow
-                label="关于"
-                icon="information-circle-outline"
-                onPress={() => setAboutVisible(true)}
-              />
+              <View h={StyleSheet.hairlineWidth} bg="border-color" mx="3-5" />
+              <SettingsRow label="插件市场" arrow onPress={() => router.push('/plugins')} />
+              <View h={StyleSheet.hairlineWidth} bg="border-color" mx="3-5" />
+              <SettingsRow label="关于" arrow onPress={() => setAboutVisible(true)} />
               {loggedIn ? (
                 <>
-                  <View
-                    height={StyleSheet.hairlineWidth}
-                    backgroundColor={palette.border}
-                    marginHorizontal={14}
-                  />
+                  <View h={StyleSheet.hairlineWidth} bg="border-color" mx="3-5" />
                   <SettingsRow label="退出登录" danger onPress={confirmLogout} />
                 </>
               ) : null}
-            </YStack>
+            </SettingsGroup>
           </YStack>
 
-          <YStack gap={10}>
+          <YStack gap="2-5">
             <SectionHeader title="存储与缓存" />
-            <YStack
-              backgroundColor={palette.card}
-              borderRadius={20}
-              borderWidth={StyleSheet.hairlineWidth}
-              borderColor={palette.border}
-              paddingVertical={4}
-              overflow="hidden">
-              <SettingsRow
-                label="清除图片缓存"
-                icon="trash-outline"
-                onPress={() => void handleClearCache()}
-              />
-            </YStack>
+            <SettingsGroup>
+              <SettingsRow label="清除图片缓存" arrow onPress={() => void handleClearCache()} />
+            </SettingsGroup>
           </YStack>
 
           {version ? (
-            <Text color={palette.textTertiary} fontSize={11} textAlign="center" paddingTop={6}>
+            <SizableText color="color-9" fontSize={11} text="center" pt="1-5">
               MoeKoe Music v{version}
-            </Text>
+            </SizableText>
           ) : null}
         </YStack>
       </ScrollView>

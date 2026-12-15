@@ -11,6 +11,8 @@ export type MediaCardProps = {
   onPress?: () => void;
   onLongPress?: () => void;
   circle?: boolean;
+  /** 卡片边长，默认 142；窄屏多列时传更小的值。 */
+  width?: number;
 };
 
 export function MediaCard({
@@ -21,11 +23,12 @@ export function MediaCard({
   onPress,
   onLongPress,
   circle,
+  width = 142,
 }: MediaCardProps) {
   const card = (
     <Card
       group
-      w={142}
+      w={width}
       rounded="xl"
       items="center"
       opacity="hover:0.88 press:0.8"
@@ -39,7 +42,7 @@ export function MediaCard({
           <Avatar
             circular={circle}
             rounded={circle ? undefined : 12}
-            size={138}
+            size={width - 4}
             borderWidth={0.5}
             borderColor="border-color">
             <Avatar.Image src={image ?? undefined} />

@@ -1,6 +1,4 @@
-import { Text, XStack, YStack } from 'tamagui';
-
-import { usePalette } from '@/hooks/use-palette';
+import { SizableText, XStack, YStack } from 'tamagui';
 
 type SectionHeaderProps = {
   title: string;
@@ -10,31 +8,30 @@ type SectionHeaderProps = {
 };
 
 export function SectionHeader({ title, subtitle, actionLabel, onAction }: SectionHeaderProps) {
-  const palette = usePalette();
-
   return (
-    <XStack alignItems="flex-end" justifyContent="space-between" gap="3">
-      <YStack flex={1} gap={2}>
-        <Text color={palette.text} fontSize={18} fontWeight="700" letterSpacing={0}>
+    <XStack items="flex-end" justify="space-between" gap="3">
+      <YStack flex={1} gap="0-5">
+        <SizableText fontSize={18} fontWeight="700" letterSpacing={-0.2}>
           {title}
-        </Text>
+        </SizableText>
         {subtitle ? (
-          <Text color={palette.textSecondary} fontSize={12}>
+          <SizableText color="color-9" fontSize={12}>
             {subtitle}
-          </Text>
+          </SizableText>
         ) : null}
       </YStack>
       {actionLabel && onAction ? (
-        <Text
-          color={palette.accent}
+        <SizableText
+          color="accent-background"
           fontSize={13.5}
           fontWeight="600"
-          paddingVertical={4}
-          opacity="press:0.6" 
+          py="1"
+          cursor="pointer"
+          opacity="hover:0.85 press:0.6"
           onPress={onAction}
           suppressHighlighting>
           {actionLabel}
-        </Text>
+        </SizableText>
       ) : null}
     </XStack>
   );

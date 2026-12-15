@@ -1,27 +1,12 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { startTransition, useEffect, useRef, useState } from 'react';
-import {
-  FlatList,
-  Keyboard,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-  View as RNView,
-} from 'react-native';
+import { FlatList, Keyboard, ScrollView, StyleSheet, TextInput, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Spinner, Text, View, XStack, YStack } from 'tamagui';
+import { Button, SizableText, Spinner, View, XStack, YStack } from 'tamagui';
 
-import { MiniPlayer, MINI_PLAYER_HEIGHT } from '@/components/ui/mini-player';
-import {
-  AlbumCard,
-  ArtistCard,
-  MvCard,
-  PlaylistCard,
-} from '@/components/ui/search-result-cards';
-import { SongListItem } from '@/components/ui/song-list-item';
+import { BackButton, FloatingPlayer, MediaCard, MediaListItem } from '@/components/sleek';
 import { TrackActionsSheet } from '@/components/ui/track-actions-sheet';
-import { MaxContentWidth } from '@/constants/theme';
 import { isLoggedIn } from '@/features/account/user-api';
 import { playCollection } from '@/features/player/play-collection';
 import { playerActions, useHasTrack, usePlayer } from '@/features/player/store';
@@ -50,6 +35,19 @@ import {
   type SearchTab,
 } from '@/features/search/search-api';
 import { usePalette } from '@/hooks/use-palette';
+import {
+  ArrowRight as ArrowRightIcon,
+  ArrowUpRight as ArrowUpRightIcon,
+  Clock as ClockIcon,
+  CloudOff as CloudOffIcon,
+  Flame as FlameIcon,
+  Lock as LockIcon,
+  Mic as MicIcon,
+  Play as PlayIcon,
+  Search as SearchIcon,
+  X as XIcon,
+} from '@/icons';
+import { formatClock } from '@/lib/format';
 
 const SEARCH_TABS: { value: SearchTab; label: string }[] = [
   { value: 'complex', label: '综合' },
@@ -60,7 +58,7 @@ const SEARCH_TABS: { value: SearchTab; label: string }[] = [
   { value: 'author', label: '歌手' },
 ];
 
-/** 各标签的网格列数，与桌面端的网格布局对应（移动端窄屏收窄）。 */
+/** 各标签的网格列数。 */
 const TAB_COLUMNS: Record<SearchTab, number> = {
   complex: 1,
   song: 1,
@@ -69,6 +67,9 @@ const TAB_COLUMNS: Record<SearchTab, number> = {
   mv: 2,
   author: 3,
 };
+
+const FLOATING_PLAYER_HEIGHT = 76;
+const GRID_GAP = 14;
 
 type ListItem = PlayerTrack | SearchPlaylist | SearchAlbum | SearchArtist | SearchMv;
 
@@ -132,12 +133,52 @@ function itemKey(item: ListItem): string {
   return item.id;
 }
 
+/** MV 卡片：16:9 封面 + 时长角标 + 标题 + 歌手。 */
+function MvCard({ item, width, onPress }: { item: SearchMv; width: number; onPress: () => void }) {
+  return (
+    <YStack
+      w={width}
+      gap="1-5"
+      cursor="pointer"
+      opacity="hover:0.9 press:0.8"
+      scale="press:0.98"
+      onPress={onPress}>
+      <View w={width} aspectRatio={16 / 9} rounded="xl" overflow="hidden" bg="color-3">
+        {item.coverUrl ? (
+          <Image source={{ uri: item.coverUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
+        ) : null}
+        <View
+          position="absolute"
+          right={6}
+          bottom={6}
+          px="1-5"
+          py="0-5"
+          rounded="sm"
+          bg="rgba(0,0,0,0.6)">
+          <SizableText color="#FFFFFF" fontSize={10} fontWeight="600">
+            {item.durationMs > 0 ? formatClock(item.durationMs) : 'MV'}
+          </SizableText>
+        </View>
+      </View>
+      <YStack gap="0-5" px="0-5">
+        <SizableText fontSize={12.5} fontWeight="600" lineHeight={17} numberOfLines={2}>
+          {item.name}
+        </SizableText>
+        <SizableText color="color-9" fontSize={11} numberOfLines={1}>
+          {item.singer}
+        </SizableText>
+      </YStack>
+    </YStack>
+  );
+}
+
 export default function SearchScreen() {
   const palette = usePalette();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const hasTrack = useHasTrack();
   const { track } = usePlayer();
+  const { width: windowWidth } = useWindowDimensions();
   const inputRef = useRef<TextInput>(null);
   const searchIdRef = useRef(0);
   const params = useLocalSearchParams<{ q?: string }>();
@@ -390,8 +431,10 @@ export default function SearchScreen() {
   const showResults = Boolean(results.keyword) && !suggestions.length;
   const showSuggestions = suggestions.length > 0;
   const activeHash = track?.hash;
-  const listBottomInset = insets.bottom + (hasTrack ? MINI_PLAYER_HEIGHT + 26 : 16) + 16;
+  const listBottomInset = insets.bottom + (hasTrack ? FLOATING_PLAYER_HEIGHT + 24 : 16);
   const columns = TAB_COLUMNS[results.tab];
+  const contentWidth = Math.min(windowWidth, 800) - 32;
+  const gridCardWidth = Math.floor((contentWidth - GRID_GAP * (columns - 1)) / columns);
 
   const hasComplexContent = Boolean(
     results.complex &&
@@ -419,7 +462,7 @@ export default function SearchScreen() {
 
   /* ---------- 综合页的分区标题 ---------- */
 
-  function SectionHeader({
+  function RailHeader({
     title,
     total,
     moreTab,
@@ -429,20 +472,21 @@ export default function SearchScreen() {
     moreTab?: SearchTab;
   }) {
     return (
-      <XStack alignItems="center" justifyContent="space-between" paddingHorizontal={16}>
-        <Text color={palette.text} fontSize={17} fontWeight="700">
+      <XStack items="center" justify="space-between" px="1">
+        <SizableText fontSize={17} fontWeight="700" letterSpacing={-0.2}>
           {title}
-        </Text>
+        </SizableText>
         {moreTab ? (
           <XStack
-            alignItems="center"
-            gap={2}
-            opacity="press:0.6" 
+            items="center"
+            gap="1"
+            cursor="pointer"
+            opacity="press:0.6"
             onPress={() => changeTab(moreTab)}>
-            <Text color={palette.textTertiary} fontSize={12.5}>
+            <SizableText color="color-9" fontSize={12.5}>
               查看更多{total ? `(${total})` : ''}
-            </Text>
-            <Ionicons name="chevron-forward" size={13} color={palette.textTertiary} />
+            </SizableText>
+            <ArrowRightIcon size={13} color="color-9" />
           </XStack>
         ) : null}
       </XStack>
@@ -458,30 +502,46 @@ export default function SearchScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: listBottomInset, gap: 22 }}>
         {complex.artists.length ? (
-          <YStack gap={10}>
-            <SectionHeader title="歌手" moreTab="author" />
+          <YStack gap="2-5">
+            <RailHeader title="歌手" moreTab="author" />
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}>
+              contentContainerStyle={{ paddingHorizontal: 4, gap: 12 }}>
               {complex.artists.map((artist) => (
-                <ArtistCard key={artist.id} item={artist} width={104} onPress={() => openArtist(artist)} />
+                <MediaCard
+                  key={artist.id}
+                  title={artist.name}
+                  subtitle={[
+                    artist.albumCount ? `专辑 ${artist.albumCount}` : '',
+                    artist.songCount ? `单曲 ${artist.songCount}` : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                  image={artist.avatarUrl}
+                  circle
+                  width={104}
+                  onPress={() => openArtist(artist)}
+                />
               ))}
             </ScrollView>
           </YStack>
         ) : null}
 
         {songs.length ? (
-          <YStack gap={6}>
-            <SectionHeader title="单曲" total={complex.songsTotal} moreTab="song" />
-            <YStack paddingHorizontal={12}>
+          <YStack gap="1-5">
+            <RailHeader title="单曲" total={complex.songsTotal} moreTab="song" />
+            <YStack>
               {songs.map((song, index) => (
-                <SongListItem
+                <MediaListItem
                   key={`${song.hash}-${index}`}
-                  track={song}
+                  title={song.title}
+                  subtitle={song.artist || '未知歌手'}
+                  image={song.coverUrl}
+                  durationMs={song.durationMs}
                   active={song.hash === activeHash}
                   onPress={() => void playerActions.playTracks(songs, index)}
-                  onMore={() => setActionTrack(song)}
+                  onPressMore={() => setActionTrack(song)}
                 />
               ))}
             </YStack>
@@ -489,40 +549,59 @@ export default function SearchScreen() {
         ) : null}
 
         {complex.playlists.length ? (
-          <YStack gap={10}>
-            <SectionHeader title="歌单" total={complex.playlistsTotal} moreTab="special" />
+          <YStack gap="2-5">
+            <RailHeader title="歌单" total={complex.playlistsTotal} moreTab="special" />
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}>
+              contentContainerStyle={{ paddingHorizontal: 4, gap: 12 }}>
               {complex.playlists.map((playlist) => (
-                <PlaylistCard key={playlist.id} item={playlist} width={136} onPress={() => openPlaylist(playlist)} />
+                <MediaCard
+                  key={playlist.id}
+                  title={playlist.name}
+                  subtitle={[
+                    playlist.creator,
+                    playlist.songCount ? `${playlist.songCount} 首` : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                  image={playlist.coverUrl}
+                  width={136}
+                  onPress={() => openPlaylist(playlist)}
+                />
               ))}
             </ScrollView>
           </YStack>
         ) : null}
 
         {complex.albums.length ? (
-          <YStack gap={10}>
-            <SectionHeader title="专辑" total={complex.albumsTotal} moreTab="album" />
+          <YStack gap="2-5">
+            <RailHeader title="专辑" total={complex.albumsTotal} moreTab="album" />
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}>
+              contentContainerStyle={{ paddingHorizontal: 4, gap: 12 }}>
               {complex.albums.map((album) => (
-                <AlbumCard key={album.id} item={album} width={136} onPress={() => openAlbum(album)} />
+                <MediaCard
+                  key={album.id}
+                  title={album.name}
+                  subtitle={[album.artist, album.publishDate].filter(Boolean).join(' · ')}
+                  image={album.coverUrl}
+                  width={136}
+                  onPress={() => openAlbum(album)}
+                />
               ))}
             </ScrollView>
           </YStack>
         ) : null}
 
         {complex.mvs.length ? (
-          <YStack gap={10}>
-            <SectionHeader title="MV" total={complex.mvsTotal} moreTab="mv" />
+          <YStack gap="2-5">
+            <RailHeader title="MV" total={complex.mvsTotal} moreTab="mv" />
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}>
+              contentContainerStyle={{ paddingHorizontal: 4, gap: 12 }}>
               {complex.mvs.map((mv) => (
                 <MvCard key={mv.hash} item={mv} width={210} onPress={() => openMv(mv)} />
               ))}
@@ -537,66 +616,80 @@ export default function SearchScreen() {
     if (results.tab === 'song') {
       const song = item as PlayerTrack;
       return (
-        <SongListItem
-          track={song}
+        <MediaListItem
+          title={song.title}
+          subtitle={song.artist || '未知歌手'}
+          image={song.coverUrl}
+          durationMs={song.durationMs}
           active={song.hash === activeHash}
           onPress={() => playSongsFrom(index)}
-          onMore={() => setActionTrack(song)}
+          onPressMore={() => setActionTrack(song)}
         />
       );
     }
     if (results.tab === 'special') {
       const playlist = item as SearchPlaylist;
-      return <PlaylistCard item={playlist} onPress={() => openPlaylist(playlist)} />;
+      return (
+        <MediaCard
+          title={playlist.name}
+          subtitle={[playlist.creator, playlist.songCount ? `${playlist.songCount} 首` : '']
+            .filter(Boolean)
+            .join(' · ')}
+          image={playlist.coverUrl}
+          width={gridCardWidth}
+          onPress={() => openPlaylist(playlist)}
+        />
+      );
     }
     if (results.tab === 'album') {
       const album = item as SearchAlbum;
-      return <AlbumCard item={album} onPress={() => openAlbum(album)} />;
+      return (
+        <MediaCard
+          title={album.name}
+          subtitle={[album.artist, album.publishDate].filter(Boolean).join(' · ')}
+          image={album.coverUrl}
+          width={gridCardWidth}
+          onPress={() => openAlbum(album)}
+        />
+      );
     }
     if (results.tab === 'mv') {
       const mv = item as SearchMv;
-      return <MvCard item={mv} onPress={() => openMv(mv)} />;
+      return <MvCard item={mv} width={gridCardWidth} onPress={() => openMv(mv)} />;
     }
     const artist = item as SearchArtist;
-    return <ArtistCard item={artist} onPress={() => openArtist(artist)} />;
+    return (
+      <MediaCard
+        title={artist.name}
+        subtitle={[
+          artist.albumCount ? `专辑 ${artist.albumCount}` : '',
+          artist.songCount ? `单曲 ${artist.songCount}` : '',
+        ]
+          .filter(Boolean)
+          .join(' · ')}
+        image={artist.avatarUrl}
+        circle
+        width={gridCardWidth}
+        onPress={() => openArtist(artist)}
+      />
+    );
   }
 
   return (
-    <View flex={1} backgroundColor={palette.background}>
-      <YStack
-        alignSelf="center"
-        width="100%"
-        maxWidth={MaxContentWidth}
-        flex={1}
-        paddingTop={insets.top + 10}
-        gap={12}>
-        <XStack alignItems="center" gap={10} paddingHorizontal={16}>
-          <XStack
-            width={38}
-            height={38}
-            borderRadius={19}
-            alignItems="center"
-            justifyContent="center"
-            backgroundColor={palette.card}
-            borderWidth={StyleSheet.hairlineWidth}
-            borderColor={palette.border}
-            transition="quickest"
-            opacity="press:0.6" scale="press:0.94" 
-            onPress={() => router.back()}>
-            <Ionicons name="chevron-back" size={20} color={palette.text} />
-          </XStack>
+    <View flex={1} bg="background">
+      <YStack self="center" width="100%" maxWidth={800} flex={1} pt={insets.top + 4} gap="3">
+        <XStack items="center" gap="2-5" px="3">
+          <BackButton />
 
           <XStack
             flex={1}
-            alignItems="center"
-            gap={8}
-            height={44}
-            paddingHorizontal={14}
-            borderRadius={22}
-            backgroundColor={palette.card}
-            borderWidth={StyleSheet.hairlineWidth}
-            borderColor={palette.border}>
-            <Ionicons name="search" size={17} color={palette.textTertiary} />
+            items="center"
+            gap="2"
+            h={44}
+            px="3-5"
+            rounded="full"
+            bg="color-2">
+            <SearchIcon size={17} color="color-9" />
             <TextInput
               ref={inputRef}
               value={query}
@@ -610,27 +703,28 @@ export default function SearchScreen() {
               style={[styles.input, { color: palette.text }]}
             />
             {query ? (
-              <XStack
-                width={22}
-                height={22}
-                borderRadius={11}
-                alignItems="center"
-                justifyContent="center"
-                backgroundColor={palette.cardAlt}
-                opacity="press:0.6" 
-                onPress={resetSearch}>
-                <Ionicons name="close" size={13} color={palette.textSecondary} />
-              </XStack>
+              <Button
+                size="sm"
+                circular
+                variant="quiet"
+                w={22}
+                h={22}
+                bg="color-4"
+                scale="press:0.9"
+                icon={<XIcon size={13} color="color-10" />}
+                onPress={resetSearch}
+              />
             ) : (
-              <XStack
-                width={28}
-                height={28}
-                alignItems="center"
-                justifyContent="center"
-                opacity="press:0.6" scale="press:0.92" 
-                onPress={() => router.push('/recognize')}>
-                <Ionicons name="mic-outline" size={19} color={palette.accent} />
-              </XStack>
+              <Button
+                size="sm"
+                circular
+                variant="quiet"
+                w={28}
+                h={28}
+                scale="press:0.92"
+                icon={<MicIcon size={19} color="accent-background" />}
+                onPress={() => router.push('/recognize')}
+              />
             )}
           </XStack>
         </XStack>
@@ -646,21 +740,20 @@ export default function SearchScreen() {
               return (
                 <XStack
                   key={tab.value}
-                  paddingHorizontal={15}
-                  paddingVertical={7}
-                  borderRadius={999}
-                  backgroundColor={active ? palette.accent : palette.card}
-                  borderWidth={StyleSheet.hairlineWidth}
-                  borderColor={active ? palette.accent : palette.border}
-                  transition="quickest"
-                  opacity="press:0.7" scale="press:0.97" 
+                  px="3-5"
+                  py="1-5"
+                  rounded="full"
+                  bg={active ? 'accent-background' : 'color-2'}
+                  cursor="pointer"
+                  opacity="hover:0.9 press:0.7"
+                  scale="press:0.97"
                   onPress={() => changeTab(tab.value)}>
-                  <Text
-                    color={active ? '#FFFFFF' : palette.textSecondary}
+                  <SizableText
+                    color={active ? 'white' : 'color-10'}
                     fontSize={13}
                     fontWeight={active ? '700' : '500'}>
                     {tab.label}
-                  </Text>
+                  </SizableText>
                 </XStack>
               );
             })}
@@ -668,75 +761,75 @@ export default function SearchScreen() {
         ) : null}
 
         {showSuggestions ? (
-          <YStack paddingHorizontal={16} gap={2}>
+          <YStack px="4" gap="0-5">
             {suggestions.map((suggestion) => (
               <XStack
                 key={suggestion}
-                alignItems="center"
-                gap={10}
-                paddingVertical={12}
-                paddingHorizontal={10}
-                borderRadius={12}
-                transition="quickest"
-                opacity="press:0.6" backgroundColor={`press:${palette.cardAlt}`} 
+                items="center"
+                gap="2-5"
+                py="3"
+                px="2-5"
+                rounded="xl"
+                bg="hover:color-2 press:color-3"
+                cursor="pointer"
+                opacity="press:0.6"
                 onPress={() => void commitSearch(suggestion)}>
-                <Ionicons name="search-outline" size={15} color={palette.textTertiary} />
-                <Text flex={1} color={palette.text} fontSize={14.5} numberOfLines={1}>
+                <SearchIcon size={15} color="color-9" />
+                <SizableText flex={1} fontSize={14.5} numberOfLines={1}>
                   {suggestion}
-                </Text>
-                <Ionicons name="arrow-up-outline" size={14} color={palette.textTertiary} style={{ transform: [{ rotate: '45deg' }] }} />
+                </SizableText>
+                <ArrowUpRightIcon size={15} color="color-9" />
               </XStack>
             ))}
           </YStack>
         ) : showResults ? (
           results.searching ? (
-            <YStack flex={1} alignItems="center" justifyContent="center" gap={12}>
-              <Spinner size="large" color={palette.accent} />
+            <YStack flex={1} items="center" justify="center">
+              <Spinner size="large" color="accent-background" />
             </YStack>
           ) : results.error ? (
-            <YStack flex={1} alignItems="center" justifyContent="center" gap={14} paddingHorizontal={32}>
-              <Ionicons name="cloud-offline-outline" size={38} color={palette.textTertiary} />
-              <Text color={palette.textTertiary} fontSize={13.5} textAlign="center">
+            <YStack flex={1} items="center" justify="center" gap="3-5" px="8">
+              <CloudOffIcon size={38} color="color-9" />
+              <SizableText color="color-9" fontSize={13.5} text="center">
                 {results.error}
-              </Text>
-              <Text
-                color={palette.accent}
+              </SizableText>
+              <SizableText
+                color="accent-background"
                 fontSize={14}
                 fontWeight="600"
-                opacity="press:0.6" 
+                cursor="pointer"
+                opacity="press:0.6"
                 onPress={() => void runSearch(results.keyword, results.tab)}
                 suppressHighlighting>
                 重试
-              </Text>
+              </SizableText>
             </YStack>
           ) : !hasContent ? (
             isLoggedIn() ? (
-              <YStack flex={1} alignItems="center" justifyContent="center" gap={10}>
-                <Ionicons name="search" size={38} color={palette.textTertiary} />
-                <Text color={palette.textTertiary} fontSize={13.5}>
+              <YStack flex={1} items="center" justify="center" gap="2-5">
+                <SearchIcon size={38} color="color-9" />
+                <SizableText color="color-9" fontSize={13.5}>
                   没有找到相关内容
-                </Text>
+                </SizableText>
               </YStack>
             ) : (
-              <YStack flex={1} alignItems="center" justifyContent="center" gap={14} paddingHorizontal={32}>
-                <Ionicons name="lock-closed-outline" size={38} color={palette.textTertiary} />
-                <Text color={palette.textTertiary} fontSize={13.5} textAlign="center" lineHeight={20}>
+              <YStack flex={1} items="center" justify="center" gap="3-5" px="8">
+                <LockIcon size={38} color="color-9" />
+                <SizableText color="color-9" fontSize={13.5} text="center" lineHeight={20}>
                   酷狗概念版的搜索需要登录后才能获取结果，请先登录
-                </Text>
-                <XStack
-                  alignItems="center"
-                  gap={6}
-                  paddingHorizontal={20}
-                  paddingVertical={10}
-                  borderRadius={999}
-                  backgroundColor={palette.accent}
-                  opacity="press:0.75" scale="press:0.98" 
+                </SizableText>
+                <Button
+                  size="sm"
+                  rounded="full"
+                  px="5"
+                  h={40}
+                  bg="accent-background"
+                  color="white"
+                  fontWeight="700"
+                  scale="press:0.97"
                   onPress={() => router.push('/login')}>
-                  <Ionicons name="log-in-outline" size={16} color="#FFFFFF" />
-                  <Text color="#FFFFFF" fontSize={14} fontWeight="700">
-                    去登录
-                  </Text>
-                </XStack>
+                  去登录
+                </Button>
               </YStack>
             )
           ) : results.tab === 'complex' && results.complex ? (
@@ -746,7 +839,7 @@ export default function SearchScreen() {
               key={results.tab}
               data={results.items}
               numColumns={columns}
-              columnWrapperStyle={columns > 1 ? { gap: 14 } : undefined}
+              columnWrapperStyle={columns > 1 ? { gap: GRID_GAP } : undefined}
               keyExtractor={(item, index) => `${itemKey(item)}-${index}`}
               keyboardShouldPersistTaps="handled"
               onScrollBeginDrag={Keyboard.dismiss}
@@ -754,37 +847,38 @@ export default function SearchScreen() {
               onEndReachedThreshold={0.4}
               onEndReached={() => void loadMore()}
               contentContainerStyle={{
-                paddingHorizontal: columns > 1 ? 16 : 12,
+                paddingHorizontal: 16,
                 paddingBottom: listBottomInset,
                 gap: columns > 1 ? 18 : 0,
               }}
               ListHeaderComponent={
                 <XStack
-                  alignItems="center"
-                  justifyContent="space-between"
-                  paddingHorizontal={columns > 1 ? 0 : 6}
-                  paddingBottom={8}>
-                  <Text color={palette.textTertiary} fontSize={12.5}>
+                  items="center"
+                  justify="space-between"
+                  px={columns > 1 ? '0' : '1'}
+                  pb="2">
+                  <SizableText color="color-9" fontSize={12.5}>
                     {results.total > 0 ? `共 ${results.total} 条` : `${results.items.length} 条`}
-                  </Text>
+                  </SizableText>
                   {results.tab === 'song' ? (
                     <XStack
-                      alignItems="center"
-                      gap={5}
-                      opacity="press:0.6" 
+                      items="center"
+                      gap="1"
+                      cursor="pointer"
+                      opacity="press:0.6"
                       onPress={() => playSongsFrom(0)}>
-                      <Ionicons name="play-circle" size={17} color={palette.accent} />
-                      <Text color={palette.accent} fontSize={13.5} fontWeight="600">
+                      <PlayIcon size={15} color="accent-background" />
+                      <SizableText color="accent-background" fontSize={13.5} fontWeight="600">
                         播放全部
-                      </Text>
+                      </SizableText>
                     </XStack>
                   ) : null}
                 </XStack>
               }
               ListFooterComponent={
                 results.loadingMore ? (
-                  <XStack justifyContent="center" paddingVertical={16}>
-                    <Spinner color={palette.accent} />
+                  <XStack justify="center" py="4">
+                    <Spinner color="accent-background" />
                   </XStack>
                 ) : null
               }
@@ -792,115 +886,110 @@ export default function SearchScreen() {
             />
           )
         ) : (
-          <YStack paddingHorizontal={16} gap={14}>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={{ paddingHorizontal: 16, gap: 14, paddingBottom: listBottomInset }}>
             {history.length ? (
-              <>
-                <XStack alignItems="center" justifyContent="space-between">
-                  <XStack alignItems="center" gap={6}>
-                    <Ionicons name="time-outline" size={16} color={palette.textSecondary} />
-                    <Text color={palette.text} fontSize={16} fontWeight="700">
+              <YStack gap="2-5">
+                <XStack items="center" justify="space-between">
+                  <XStack items="center" gap="1-5">
+                    <ClockIcon size={16} color="color-10" />
+                    <SizableText fontSize={16} fontWeight="700">
                       最近搜索
-                    </Text>
+                    </SizableText>
                   </XStack>
-                  <XStack
-                    alignItems="center"
-                    gap={4}
-                    paddingVertical={4}
-                    paddingHorizontal={4}
-                    transition="quickest"
-                    opacity="press:0.6" 
+                  <SizableText
+                    color="color-9"
+                    fontSize={12}
+                    cursor="pointer"
+                    opacity="press:0.6"
                     onPress={handleClearHistory}>
-                    <Ionicons name="trash-outline" size={14} color={palette.textTertiary} />
-                    <Text color={palette.textTertiary} fontSize={12}>
-                      清空
-                    </Text>
-                  </XStack>
+                    清空
+                  </SizableText>
                 </XStack>
-                <XStack flexWrap="wrap" gap={10}>
+                <XStack flexWrap="wrap" gap="2-5">
                   {history.map((keyword) => (
                     <XStack
                       key={keyword}
-                      alignItems="center"
-                      gap={8}
-                      paddingLeft={13}
-                      paddingRight={9}
-                      paddingVertical={9}
-                      borderRadius={999}
-                      backgroundColor={palette.card}
-                      borderWidth={StyleSheet.hairlineWidth}
-                      borderColor={palette.border}
-                      transition="quickest"
-                      opacity="press:0.65" scale="press:0.97" 
+                      items="center"
+                      gap="2"
+                      pl="3"
+                      pr="2"
+                      py="2"
+                      rounded="full"
+                      bg="color-2"
+                      cursor="pointer"
+                      opacity="hover:0.9 press:0.65"
+                      scale="press:0.97"
                       onPress={() => void commitSearch(keyword)}>
-                      <Text color={palette.text} fontSize={13.5} fontWeight="500">
+                      <SizableText fontSize={13.5} fontWeight="500">
                         {keyword}
-                      </Text>
+                      </SizableText>
                       <XStack
-                        width={18}
-                        height={18}
-                        alignItems="center"
-                        justifyContent="center"
-                        transition="quickest"
-                        opacity="press:0.5" 
+                        w={18}
+                        h={18}
+                        items="center"
+                        justify="center"
+                        cursor="pointer"
+                        opacity="press:0.5"
                         onPress={(event) => {
                           event.stopPropagation();
                           handleRemoveHistory(keyword);
                         }}>
-                        <Ionicons name="close" size={13} color={palette.textTertiary} />
+                        <XIcon size={13} color="color-9" />
                       </XStack>
                     </XStack>
                   ))}
                 </XStack>
-              </>
+              </YStack>
             ) : null}
+
             {hotKeywords.length ? (
-              <>
-                <XStack alignItems="center" gap={6}>
-                  <Ionicons name="flame" size={16} color={palette.accent} />
-                  <Text color={palette.text} fontSize={16} fontWeight="700">
+              <YStack gap="2-5">
+                <XStack items="center" gap="1-5">
+                  <FlameIcon size={16} color="accent-background" />
+                  <SizableText fontSize={16} fontWeight="700">
                     热搜榜
-                  </Text>
+                  </SizableText>
                 </XStack>
-                <XStack flexWrap="wrap" gap={10}>
+                <XStack flexWrap="wrap" gap="2-5">
                   {hotKeywords.map((item, index) => (
                     <XStack
                       key={item.keyword}
-                      alignItems="center"
-                      gap={7}
-                      paddingHorizontal={13}
-                      paddingVertical={9}
-                      borderRadius={999}
-                      backgroundColor={palette.card}
-                      borderWidth={StyleSheet.hairlineWidth}
-                      borderColor={palette.border}
-                      transition="quickest"
-                      opacity="press:0.65" scale="press:0.97" 
+                      items="center"
+                      gap="1-5"
+                      px="3"
+                      py="2"
+                      rounded="full"
+                      bg="color-2"
+                      cursor="pointer"
+                      opacity="hover:0.9 press:0.65"
+                      scale="press:0.97"
                       onPress={() => void commitSearch(item.keyword)}>
-                      <Text
-                        color={index < 3 ? palette.accent : palette.textTertiary}
+                      <SizableText
+                        color={index < 3 ? 'accent-background' : 'color-9'}
                         fontSize={12.5}
                         fontWeight="800">
                         {index + 1}
-                      </Text>
-                      <Text color={palette.text} fontSize={13.5} fontWeight="500">
+                      </SizableText>
+                      <SizableText fontSize={13.5} fontWeight="500">
                         {item.keyword}
-                      </Text>
+                      </SizableText>
                     </XStack>
                   ))}
                 </XStack>
-              </>
+              </YStack>
             ) : null}
-          </YStack>
+          </ScrollView>
         )}
       </YStack>
 
-      <RNView
-        pointerEvents="box-none"
-        style={[styles.miniDock, { bottom: Math.max(insets.bottom, 12) }]}>
-        <RNView pointerEvents="box-none" style={styles.miniDockInner}>
-          <MiniPlayer />
-        </RNView>
-      </RNView>
+      {hasTrack ? (
+        <YStack position="absolute" left={0} right={0} bottom={insets.bottom + 8}>
+          <FloatingPlayer />
+        </YStack>
+      ) : null}
 
       <TrackActionsSheet
         open={Boolean(actionTrack)}
@@ -924,15 +1013,5 @@ const styles = StyleSheet.create({
     paddingTop: 2,
     paddingBottom: 0,
     textAlignVertical: 'center',
-  },
-  miniDock: {
-    position: 'absolute',
-    left: 16,
-    right: 16,
-    alignItems: 'center',
-  },
-  miniDockInner: {
-    width: '100%',
-    maxWidth: 680,
   },
 });

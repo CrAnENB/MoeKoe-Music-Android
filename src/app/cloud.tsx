@@ -1,9 +1,9 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Text, XStack, YStack } from 'tamagui';
+import { Button, SizableText, View, XStack, YStack } from 'tamagui';
 
+import { BackButton } from '@/components/sleek';
 import { TrackCollectionScreen } from '@/components/ui/track-collection-screen';
 import { isLoggedIn } from '@/features/account/user-api';
 import {
@@ -11,10 +11,9 @@ import {
   formatStorageSize,
   type CloudStorage,
 } from '@/features/cloud/cloud-api';
-import { usePalette } from '@/hooks/use-palette';
+import { CloudOff as CloudOffIcon } from '@/icons';
 
 export default function CloudScreen() {
-  const palette = usePalette();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [storage, setStorage] = useState<CloudStorage | null>(null);
@@ -35,47 +34,38 @@ export default function CloudScreen() {
   // 入口前移或深链直达时也必须先登录,否则会拿空 cookie 请求云盘接口
   if (!loggedIn) {
     return (
-      <YStack flex={1} backgroundColor={palette.background} paddingTop={insets.top}>
-        <XStack height={52} alignItems="center" paddingHorizontal={10} gap={4}>
-          <XStack
-            width={40}
-            height={40}
-            alignItems="center"
-            justifyContent="center"
-            borderRadius={20}
-            opacity="press:0.6" 
-            onPress={() => router.back()}>
-            <Ionicons name="chevron-back" size={24} color={palette.text} />
-          </XStack>
-          <Text color={palette.text} fontSize={17} fontWeight="700">
+      <View flex={1} bg="background" pt={insets.top + 4}>
+        <XStack items="center" px="3" gap="2">
+          <BackButton />
+          <SizableText fontSize={17} fontWeight="700">
             我的云盘
-          </Text>
+          </SizableText>
         </XStack>
 
-        <YStack flex={1} alignItems="center" justifyContent="center" gap={10} paddingHorizontal={40}>
-          <Ionicons name="cloud-outline" size={46} color={palette.textTertiary} />
-          <Text color={palette.text} fontSize={15} fontWeight="600">
+        <YStack flex={1} items="center" justify="center" gap="2-5" px="10">
+          <CloudOffIcon size={46} color="color-9" />
+          <SizableText fontSize={15} fontWeight="600">
             请先登录
-          </Text>
-          <Text color={palette.textTertiary} fontSize={12.5} textAlign="center" lineHeight={19}>
+          </SizableText>
+          <SizableText color="color-9" fontSize={12.5} text="center" lineHeight={19}>
             登录后可查看酷狗云盘里的歌曲与剩余空间
-          </Text>
-          <XStack
-            marginTop={10}
-            paddingHorizontal={26}
-            height={42}
-            alignItems="center"
-            justifyContent="center"
-            borderRadius={999}
-            backgroundColor={palette.accentSoft}
-            opacity="press:0.7" 
+          </SizableText>
+          <Button
+            size="sm"
+            rounded="full"
+            px="6"
+            h={42}
+            mt="2-5"
+            bg="color-3"
+            color="accent-background"
+            fontSize={14}
+            fontWeight="700"
+            scale="press:0.97"
             onPress={() => router.push('/login')}>
-            <Text color={palette.accent} fontSize={14} fontWeight="700">
-              去登录
-            </Text>
-          </XStack>
+            去登录
+          </Button>
         </YStack>
-      </YStack>
+      </View>
     );
   }
 

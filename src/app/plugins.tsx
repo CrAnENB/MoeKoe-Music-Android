@@ -1,12 +1,10 @@
-import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Image, Linking, ScrollView, StyleSheet, TextInput } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Text, View, XStack, YStack } from 'tamagui';
+import { Button, H2, SizableText, View, XStack, YStack } from 'tamagui';
 
+import { BackButton } from '@/components/sleek';
 import { showToast } from '@/components/ui/toast';
-import { MaxContentWidth } from '@/constants/theme';
 import {
   fetchMarketPlugins,
   filterPlugins,
@@ -18,6 +16,13 @@ import {
   type MarketPlugin,
 } from '@/features/plugins/catalog';
 import { usePalette } from '@/hooks/use-palette';
+import {
+  Download as DownloadIcon,
+  ExternalLink as ExternalLinkIcon,
+  Search as SearchIcon,
+  Shield as ShieldIcon,
+  X as XIcon,
+} from '@/icons';
 
 function openUrl(target: string) {
   if (!target) {
@@ -29,28 +34,14 @@ function openUrl(target: string) {
 
 /** 单条插件卡片，字段与顺序对齐官方市场。 */
 function PluginCard({ plugin }: { plugin: MarketPlugin }) {
-  const palette = usePalette();
   const [iconFailed, setIconFailed] = useState(false);
   const showIcon = Boolean(plugin.iconUrl) && !iconFailed;
   const sourceUrl = plugin.snapshotUrl || plugin.repositoryUrl;
 
   return (
-    <YStack
-      gap={12}
-      padding={14}
-      borderRadius={12}
-      borderWidth={StyleSheet.hairlineWidth}
-      borderColor={palette.border}
-      backgroundColor={palette.card}>
-      <XStack gap={12} alignItems="flex-start">
-        <YStack
-          width={44}
-          height={44}
-          borderRadius={12}
-          overflow="hidden"
-          alignItems="center"
-          justifyContent="center"
-          backgroundColor={palette.cardAlt}>
+    <YStack gap="3" p="3-5" rounded="2xl" bg="color-2">
+      <XStack gap="3" items="flex-start">
+        <YStack w={44} h={44} rounded="xl" overflow="hidden" items="center" justify="center" bg="color-3">
           {showIcon ? (
             <Image
               source={{ uri: plugin.iconUrl }}
@@ -58,91 +49,83 @@ function PluginCard({ plugin }: { plugin: MarketPlugin }) {
               onError={() => setIconFailed(true)}
             />
           ) : (
-            <Text color={palette.textSecondary} fontSize={17} fontWeight="800">
+            <SizableText color="color-10" fontSize={17} fontWeight="800">
               {plugin.name.slice(0, 1).toUpperCase()}
-            </Text>
+            </SizableText>
           )}
         </YStack>
 
-        <YStack flex={1} gap={5}>
-          <XStack alignItems="center" gap={8}>
-            <Text
+        <YStack flex={1} gap="1">
+          <XStack items="center" gap="2">
+            <SizableText
               flex={1}
-              color={palette.text}
               fontSize={15}
               fontWeight="700"
               numberOfLines={1}
-              opacity="press:0.6" 
+              cursor="pointer"
+              opacity="press:0.6"
               onPress={() => openUrl(sourceUrl)}>
               {plugin.name}
-            </Text>
+            </SizableText>
             {plugin.minVersion ? (
-              <XStack
-                paddingHorizontal={7}
-                paddingVertical={2}
-                borderRadius={6}
-                backgroundColor={palette.accentSoft}>
-                <Text color={palette.accent} fontSize={10.5} fontWeight="700">
+              <XStack px="1-5" py="0-5" rounded="sm" bg="color-3">
+                <SizableText color="accent-background" fontSize={10.5} fontWeight="700">
                   需 V{plugin.minVersion}+
-                </Text>
+                </SizableText>
               </XStack>
             ) : null}
           </XStack>
-          <Text color={palette.textSecondary} fontSize={12.5} lineHeight={18} numberOfLines={3}>
+          <SizableText color="color-10" fontSize={12.5} lineHeight={18} numberOfLines={3}>
             {plugin.description || '暂无描述'}
-          </Text>
+          </SizableText>
         </YStack>
       </XStack>
 
-      <XStack alignItems="center" gap={4} flexWrap="wrap">
-        <Text color={palette.textTertiary} fontSize={11.5}>
+      <XStack items="center" gap="1" flexWrap="wrap">
+        <SizableText color="color-9" fontSize={11.5}>
           版本 {plugin.version || '未知'}
-        </Text>
-        <Text color={palette.textTertiary} fontSize={11.5}>
+        </SizableText>
+        <SizableText color="color-9" fontSize={11.5}>
           ·
-        </Text>
-        <Text
-          color={palette.textTertiary}
+        </SizableText>
+        <SizableText
+          color="color-9"
           fontSize={11.5}
-          opacity="press:0.6" 
+          cursor="pointer"
+          opacity="press:0.6"
           onPress={() => openUrl(plugin.issueUrl)}>
           作者 {plugin.author}
-        </Text>
+        </SizableText>
       </XStack>
 
       {plugin.permissions.length ? (
-        <XStack gap={6} flexWrap="wrap">
+        <XStack gap="1-5" flexWrap="wrap">
           {plugin.permissions.map((key) => (
-            <XStack
-              key={key}
-              alignItems="center"
-              gap={3}
-              paddingHorizontal={7}
-              paddingVertical={3}
-              borderRadius={6}
-              backgroundColor={palette.cardAlt}>
-              <Ionicons name="shield-outline" size={10} color={palette.textTertiary} />
-              <Text color={palette.textSecondary} fontSize={10.5} fontWeight="600">
+            <XStack key={key} items="center" gap="1" px="1-5" py="1" rounded="sm" bg="color-3">
+              <ShieldIcon size={10} color="color-9" />
+              <SizableText color="color-10" fontSize={10.5} fontWeight="600">
                 {PERMISSION_LABELS[key]}
-              </Text>
+              </SizableText>
             </XStack>
           ))}
         </XStack>
       ) : null}
 
-      <XStack alignItems="center" gap={10}>
-        <Text flex={1} color={palette.textTertiary} fontSize={11.5}>
+      <XStack items="center" gap="2-5">
+        <SizableText flex={1} color="color-9" fontSize={11.5}>
           {plugin.downloadUrl ? '可下载' : '缺少下载地址'}
-        </Text>
-        <XStack
-          alignItems="center"
-          justifyContent="center"
-          minHeight={34}
-          paddingHorizontal={16}
-          borderRadius={9}
-          backgroundColor={plugin.downloadUrl ? palette.accent : palette.cardAlt}
-          transition="quickest"
-          opacity="press:0.72" scale="press:0.97" 
+        </SizableText>
+        <Button
+          size="sm"
+          h={34}
+          px="4"
+          rounded="lg"
+          bg={plugin.downloadUrl ? 'accent-background' : 'color-3'}
+          color={plugin.downloadUrl ? 'white' : 'color-9'}
+          fontSize={13}
+          fontWeight="700"
+          icon={<DownloadIcon size={15} color={plugin.downloadUrl ? 'white' : 'color-9'} />}
+          scale="press:0.97"
           onPress={() => {
             if (!plugin.downloadUrl) {
               showToast('该插件缺少下载地址');
@@ -150,13 +133,8 @@ function PluginCard({ plugin }: { plugin: MarketPlugin }) {
             }
             openUrl(plugin.downloadUrl);
           }}>
-          <Text
-            color={plugin.downloadUrl ? palette.onAccent : palette.textTertiary}
-            fontSize={13}
-            fontWeight="700">
-            下载插件
-          </Text>
-        </XStack>
+          下载插件
+        </Button>
       </XStack>
     </YStack>
   );
@@ -164,7 +142,6 @@ function PluginCard({ plugin }: { plugin: MarketPlugin }) {
 
 export default function PluginsScreen() {
   const palette = usePalette();
-  const router = useRouter();
   const insets = useSafeAreaInsets();
   const [keyword, setKeyword] = useState('');
   const [page, setPage] = useState(1);
@@ -191,69 +168,47 @@ export default function PluginsScreen() {
   const visible = filtered.slice((currentPage - 1) * PLUGIN_PAGE_SIZE, currentPage * PLUGIN_PAGE_SIZE);
 
   return (
-    <View flex={1} backgroundColor={palette.background}>
+    <View flex={1} bg="background">
       <ScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           alignSelf: 'center',
           width: '100%',
-          maxWidth: MaxContentWidth,
+          maxWidth: 800,
           paddingHorizontal: 16,
-          paddingTop: insets.top + 8,
+          paddingTop: insets.top + 4,
           paddingBottom: insets.bottom + 28,
         }}>
-        <XStack alignItems="center" gap={12} paddingBottom={14}>
-          <XStack
-            width={38}
-            height={38}
-            borderRadius={19}
-            alignItems="center"
-            justifyContent="center"
-            backgroundColor={palette.card}
-            borderWidth={StyleSheet.hairlineWidth}
-            borderColor={palette.border}
-            transition="quickest"
-            opacity="press:0.6" scale="press:0.94" 
-            onPress={() => router.back()}>
-            <Ionicons name="chevron-back" size={20} color={palette.text} />
-          </XStack>
-          <YStack flex={1} gap={2}>
-            <Text color={palette.text} fontSize={22} fontWeight="800" letterSpacing={0.3}>
+        <BackButton />
+
+        <XStack items="center" gap="3" pt="2" pb="3-5">
+          <YStack flex={1} gap="0-5">
+            <H2 fontSize={26} fontWeight="800" letterSpacing={-0.4}>
               插件市场
-            </Text>
-            <Text color={palette.textTertiary} fontSize={12}>
+            </H2>
+            <SizableText color="color-9" fontSize={12}>
               浏览 MoeKoe Music 社区插件
-            </Text>
+            </SizableText>
           </YStack>
-          <XStack
-            alignItems="center"
-            gap={5}
-            paddingHorizontal={12}
-            paddingVertical={7}
-            borderRadius={999}
-            backgroundColor={palette.cardAlt}
-            transition="quickest"
-            opacity="press:0.6" 
+          <Button
+            size="sm"
+            rounded="full"
+            px="3"
+            h={34}
+            bg="color-3"
+            color="color-10"
+            fontSize={12.5}
+            fontWeight="600"
+            icon={<ExternalLinkIcon size={14} color="color-10" />}
+            scale="press:0.96"
             onPress={() => openUrl(MARKET_REPO_URL)}>
-            <Ionicons name="megaphone-outline" size={14} color={palette.textSecondary} />
-            <Text color={palette.textSecondary} fontSize={12.5} fontWeight="600">
-              上架&举报
-            </Text>
-          </XStack>
+            上架&举报
+          </Button>
         </XStack>
 
-        <XStack
-          alignItems="center"
-          gap={8}
-          height={42}
-          paddingHorizontal={12}
-          marginBottom={12}
-          borderRadius={10}
-          borderWidth={StyleSheet.hairlineWidth}
-          borderColor={palette.border}
-          backgroundColor={palette.card}>
-          <Ionicons name="search" size={16} color={palette.textTertiary} />
+        <XStack items="center" gap="2" h={44} px="3-5" mb="3" rounded="xl" bg="color-2">
+          <SearchIcon size={16} color="color-9" />
           <TextInput
             value={keyword}
             onChangeText={(value) => {
@@ -268,105 +223,99 @@ export default function PluginsScreen() {
           />
           {keyword ? (
             <XStack
-              width={20}
-              height={20}
-              alignItems="center"
-              justifyContent="center"
-              opacity="press:0.6" 
+              w={20}
+              h={20}
+              items="center"
+              justify="center"
+              cursor="pointer"
+              opacity="press:0.6"
               onPress={() => {
                 setKeyword('');
                 setPage(1);
               }}>
-              <Ionicons name="close-circle" size={16} color={palette.textTertiary} />
+              <XIcon size={16} color="color-9" />
             </XStack>
           ) : null}
         </XStack>
 
-        <XStack alignItems="center" gap={6} paddingBottom={4}>
-          <Text color={palette.accent} fontSize={14} fontWeight="800">
+        <XStack items="center" gap="1-5" pb="1">
+          <SizableText color="accent-background" fontSize={14} fontWeight="800">
             {filtered.length}
-          </Text>
-          <Text color={palette.textSecondary} fontSize={14}>
+          </SizableText>
+          <SizableText color="color-10" fontSize={14}>
             个可用插件
-          </Text>
+          </SizableText>
           <View flex={1} />
-          <Text
-            color={palette.textTertiary}
+          <SizableText
+            color="color-9"
             fontSize={11.5}
-            opacity="press:0.6" 
+            cursor="pointer"
+            opacity="press:0.6"
             onPress={() => openUrl(MARKET_HOME_URL)}>
             官网市场
-          </Text>
+          </SizableText>
         </XStack>
-        <Text color={palette.textTertiary} fontSize={11.5} lineHeight={17} paddingBottom={12}>
+        <SizableText color="color-9" fontSize={11.5} lineHeight={17} pb="3">
           插件运行在桌面客户端；手机端提供浏览与下载，下载后请在电脑端安装。
-        </Text>
+        </SizableText>
 
-        <YStack gap={14}>
+        <YStack gap="3-5">
           {visible.length ? (
             visible.map((plugin) => <PluginCard key={plugin.id} plugin={plugin} />)
           ) : (
-            <YStack
-              alignItems="center"
-              gap={10}
-              paddingVertical={48}
-              paddingHorizontal={18}
-              borderRadius={12}
-              borderWidth={StyleSheet.hairlineWidth}
-              borderColor={palette.border}
-              backgroundColor={palette.card}>
-              <Ionicons name="search-outline" size={30} color={palette.textTertiary} />
-              <Text color={palette.text} fontSize={14.5} fontWeight="700">
+            <YStack items="center" gap="2-5" py="12" px="4" rounded="2xl" bg="color-2">
+              <SearchIcon size={30} color="color-9" />
+              <SizableText fontSize={14.5} fontWeight="700">
                 没有匹配的插件
-              </Text>
-              <Text color={palette.textTertiary} fontSize={12.5}>
+              </SizableText>
+              <SizableText color="color-9" fontSize={12.5}>
                 换个关键词试试。
-              </Text>
+              </SizableText>
             </YStack>
           )}
         </YStack>
 
         {totalPages > 1 ? (
-          <XStack alignItems="center" justifyContent="center" gap={12} paddingTop={18}>
-            <XStack
-              paddingHorizontal={14}
-              paddingVertical={8}
-              borderRadius={9}
-              backgroundColor={currentPage === 1 ? palette.cardAlt : palette.card}
-              borderWidth={StyleSheet.hairlineWidth}
-              borderColor={palette.border}
-              
-              opacity={`${currentPage === 1 ? 0.5 : 1} press:0.65`} 
+          <XStack items="center" justify="center" gap="3" pt="4">
+            <Button
+              size="sm"
+              h={36}
+              px="3-5"
+              rounded="lg"
+              bg="color-2"
+              color="color-10"
+              fontSize={13}
+              fontWeight="600"
+              disabled={currentPage === 1}
+              opacity={`${currentPage === 1 ? 0.5 : 1} press:0.65`}
               onPress={() => {
                 if (currentPage > 1) {
                   setPage(currentPage - 1);
                 }
               }}>
-              <Text color={palette.textSecondary} fontSize={13} fontWeight="600">
-                上一页
-              </Text>
-            </XStack>
-            <Text color={palette.textSecondary} fontSize={13}>
+              上一页
+            </Button>
+            <SizableText color="color-10" fontSize={13}>
               第 {currentPage} / {totalPages} 页
-            </Text>
-            <XStack
-              paddingHorizontal={14}
-              paddingVertical={8}
-              borderRadius={9}
-              backgroundColor={currentPage === totalPages ? palette.cardAlt : palette.card}
-              borderWidth={StyleSheet.hairlineWidth}
-              borderColor={palette.border}
-              
-              opacity={`${currentPage === totalPages ? 0.5 : 1} press:0.65`} 
+            </SizableText>
+            <Button
+              size="sm"
+              h={36}
+              px="3-5"
+              rounded="lg"
+              bg="color-2"
+              color="color-10"
+              fontSize={13}
+              fontWeight="600"
+              disabled={currentPage === totalPages}
+              opacity={`${currentPage === totalPages ? 0.5 : 1} press:0.65`}
               onPress={() => {
                 if (currentPage < totalPages) {
                   setPage(currentPage + 1);
                 }
               }}>
-              <Text color={palette.textSecondary} fontSize={13} fontWeight="600">
-                下一页
-              </Text>
-            </XStack>
+              下一页
+            </Button>
           </XStack>
         ) : null}
       </ScrollView>

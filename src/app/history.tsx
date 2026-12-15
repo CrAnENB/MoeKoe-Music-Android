@@ -1,23 +1,19 @@
-import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, FlatList, StyleSheet, View as RNView } from 'react-native';
+import { Alert, FlatList } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Spinner, Text, View, XStack, YStack } from 'tamagui';
+import { Button, H2, SizableText, Spinner, View, XStack, YStack } from 'tamagui';
 
-import { MiniPlayer, MINI_PLAYER_HEIGHT } from '@/components/ui/mini-player';
-import { SongListItem } from '@/components/ui/song-list-item';
+import { BackButton, FloatingPlayer, MediaListItem } from '@/components/sleek';
 import { showToast } from '@/components/ui/toast';
 import { TrackActionsSheet } from '@/components/ui/track-actions-sheet';
-import { MaxContentWidth } from '@/constants/theme';
 import { clearPlayHistory, readPlayHistory } from '@/features/history/local';
 import { playerActions, useHasTrack, usePlayer } from '@/features/player/store';
 import type { PlayerTrack } from '@/features/player/types';
-import { usePalette } from '@/hooks/use-palette';
+import { Play as PlayIcon, Trash2 as TrashIcon } from '@/icons';
+
+const FLOATING_PLAYER_HEIGHT = 76;
 
 export default function HistoryScreen() {
-  const palette = usePalette();
-  const router = useRouter();
   const insets = useSafeAreaInsets();
   const hasTrack = useHasTrack();
   const { track } = usePlayer();
@@ -55,107 +51,83 @@ export default function HistoryScreen() {
   }
 
   const activeHash = track?.hash;
-  const listBottomInset = insets.bottom + (hasTrack ? MINI_PLAYER_HEIGHT + 26 : 16) + 16;
 
   return (
-    <View flex={1} backgroundColor={palette.background}>
+    <View flex={1} bg="background">
       <FlatList
         data={tracks}
         keyExtractor={(item, index) => `${item.hash}-${index}`}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
-          alignSelf: 'center',
-          width: '100%',
-          maxWidth: MaxContentWidth,
           paddingHorizontal: 12,
-          paddingTop: insets.top + 8,
-          paddingBottom: listBottomInset,
+          paddingTop: insets.top + 4,
+          paddingBottom: insets.bottom + (hasTrack ? FLOATING_PLAYER_HEIGHT + 24 : 24),
         }}
         ListHeaderComponent={
-          <YStack gap={16} paddingHorizontal={4} paddingBottom={14}>
-            <XStack alignItems="center" gap={12}>
-              <XStack
-                width={38}
-                height={38}
-                borderRadius={19}
-                alignItems="center"
-                justifyContent="center"
-                backgroundColor={palette.card}
-                borderWidth={StyleSheet.hairlineWidth}
-                borderColor={palette.border}
-                transition="quickest"
-                opacity="press:0.6" scale="press:0.94" 
-                onPress={() => router.back()}>
-                <Ionicons name="chevron-back" size={20} color={palette.text} />
-              </XStack>
-              <YStack flex={1} gap={2}>
-                <Text color={palette.text} fontSize={22} fontWeight="800" letterSpacing={0.3}>
-                  最近播放
-                </Text>
-                <Text color={palette.textTertiary} fontSize={12}>
-                  {tracks.length ? `本机记录 ${tracks.length} 首` : '播放过的歌曲会记录在这里'}
-                </Text>
-              </YStack>
-              {tracks.length ? (
-                <XStack
-                  alignItems="center"
-                  gap={5}
-                  paddingHorizontal={12}
-                  paddingVertical={7}
-                  borderRadius={999}
-                  backgroundColor={palette.cardAlt}
-                  transition="quickest"
-                  opacity="press:0.6" 
-                  onPress={confirmClear}>
-                  <Ionicons name="trash-outline" size={14} color={palette.textSecondary} />
-                  <Text color={palette.textSecondary} fontSize={12.5} fontWeight="600">
-                    清空
-                  </Text>
-                </XStack>
-              ) : null}
-            </XStack>
-
+          <YStack px="1" gap="4" pb="2">
+            <BackButton />
+            <YStack gap="1">
+              <H2 fontSize={26} fontWeight="800" letterSpacing={-0.4}>
+                最近播放
+              </H2>
+              <SizableText color="color-9" fontSize={12.5}>
+                {tracks.length ? `本机记录 ${tracks.length} 首` : '播放过的歌曲会记录在这里'}
+              </SizableText>
+            </YStack>
             {tracks.length ? (
-              <XStack
-                alignSelf="flex-start"
-                alignItems="center"
-                gap={7}
-                height={44}
-                paddingHorizontal={22}
-                borderRadius={22}
-                backgroundColor={palette.accent}
-                transition="quickest"
-                opacity="press:0.85" scale="press:0.97" 
-                onPress={() => playFrom(0)}>
-                <Ionicons name="play" size={16} color={palette.onAccent} />
-                <Text color={palette.onAccent} fontSize={14.5} fontWeight="700">
+              <XStack items="center" gap="2">
+                <Button
+                  size="sm"
+                  rounded="full"
+                  px="4"
+                  h={38}
+                  bg="accent-background"
+                  color="white"
+                  fontWeight="700"
+                  icon={<PlayIcon size={15} color="white" />}
+                  scale="press:0.96"
+                  onPress={() => playFrom(0)}>
                   播放全部
-                </Text>
+                </Button>
+                <Button
+                  size="sm"
+                  rounded="full"
+                  px="3-5"
+                  h={38}
+                  bg="color-3"
+                  color="color-10"
+                  fontWeight="600"
+                  icon={<TrashIcon size={15} color="color-10" />}
+                  scale="press:0.96"
+                  onPress={confirmClear}>
+                  清空
+                </Button>
               </XStack>
             ) : null}
           </YStack>
         }
         ListEmptyComponent={
           loading ? (
-            <YStack alignItems="center" paddingVertical={70}>
-              <Spinner size="large" color={palette.accent} />
+            <YStack items="center" py="10">
+              <Spinner size="large" color="accent-background" />
             </YStack>
           ) : (
-            <YStack alignItems="center" paddingVertical={60} gap={8}>
-              <Ionicons name="time-outline" size={34} color={palette.textTertiary} />
-              <Text color={palette.textTertiary} fontSize={13}>
+            <YStack items="center" py="10">
+              <SizableText color="color-9" fontSize={13}>
                 还没有播放记录
-              </Text>
+              </SizableText>
             </YStack>
           )
         }
         renderItem={({ item, index }) => (
-          <SongListItem
-            track={item}
-            rank={index + 1}
+          <MediaListItem
+            title={item.title}
+            subtitle={item.artist || '未知歌手'}
+            image={item.coverUrl}
+            durationMs={item.durationMs}
             active={item.hash === activeHash}
             onPress={() => playFrom(index)}
-            onMore={() => setActionTrack(item)}
+            onPressMore={() => setActionTrack(item)}
           />
         )}
       />
@@ -170,26 +142,11 @@ export default function HistoryScreen() {
         track={actionTrack}
       />
 
-      <RNView
-        pointerEvents="box-none"
-        style={[styles.miniDock, { bottom: Math.max(insets.bottom, 12) }]}>
-        <RNView pointerEvents="box-none" style={styles.miniDockInner}>
-          <MiniPlayer />
-        </RNView>
-      </RNView>
+      {hasTrack ? (
+        <YStack position="absolute" left={0} right={0} bottom={insets.bottom + 8}>
+          <FloatingPlayer />
+        </YStack>
+      ) : null}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  miniDock: {
-    position: 'absolute',
-    left: 16,
-    right: 16,
-    alignItems: 'center',
-  },
-  miniDockInner: {
-    width: '100%',
-    maxWidth: 680,
-  },
-});

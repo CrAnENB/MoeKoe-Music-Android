@@ -1,13 +1,11 @@
-import { Ionicons } from '@expo/vector-icons';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Text, View, XStack, YStack } from 'tamagui';
+import { H2, SizableText, View, YStack } from 'tamagui';
 
+import { BackButton } from '@/components/sleek';
 import { SegmentedControl } from '@/components/ui/segmented-control';
-import { MaxContentWidth } from '@/constants/theme';
-import { usePalette } from '@/hooks/use-palette';
 
 type DocType = 'user' | 'privacy';
 
@@ -81,8 +79,6 @@ const PRIVACY_POLICY: { heading: string; body: string }[] = [
 ];
 
 export default function TermsScreen() {
-  const palette = usePalette();
-  const router = useRouter();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ type?: string }>();
   const [doc, setDoc] = useState<DocType>(params.type === 'privacy' ? 'privacy' : 'user');
@@ -90,36 +86,15 @@ export default function TermsScreen() {
   const sections = doc === 'privacy' ? PRIVACY_POLICY : USER_TERMS;
 
   return (
-    <View flex={1} backgroundColor={palette.background}>
+    <View flex={1} bg="background">
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
-        <YStack
-          alignSelf="center"
-          width="100%"
-          maxWidth={MaxContentWidth}
-          paddingHorizontal={16}
-          paddingTop={insets.top + 10}
-          gap={16}>
-          <XStack alignItems="center" gap={12}>
-            <XStack
-              width={38}
-              height={38}
-              borderRadius={19}
-              alignItems="center"
-              justifyContent="center"
-              backgroundColor={palette.card}
-              borderWidth={StyleSheet.hairlineWidth}
-              borderColor={palette.border}
-              transition="quickest"
-              opacity="press:0.7" scale="press:0.96" 
-              onPress={() => router.back()}>
-              <Ionicons name="chevron-back" size={20} color={palette.text} />
-            </XStack>
-            <Text color={palette.text} fontSize={22} fontWeight="800" letterSpacing={0.3}>
-              {doc === 'privacy' ? '隐私政策' : '用户协议'}
-            </Text>
-          </XStack>
+        <YStack self="center" width="100%" maxWidth={800} px="4" pt={insets.top + 4} gap="4">
+          <BackButton />
+          <H2 fontSize={26} fontWeight="800" letterSpacing={-0.4}>
+            {doc === 'privacy' ? '隐私政策' : '用户协议'}
+          </H2>
 
           <SegmentedControl
             options={DOC_OPTIONS}
@@ -127,28 +102,22 @@ export default function TermsScreen() {
             onChange={(value) => setDoc(value === 'privacy' ? 'privacy' : 'user')}
           />
 
-          <YStack
-            backgroundColor={palette.card}
-            borderRadius={20}
-            borderWidth={StyleSheet.hairlineWidth}
-            borderColor={palette.border}
-            padding={16}
-            gap={18}>
+          <YStack bg="color-2" rounded="2xl" p="4" gap="4">
             {sections.map((section) => (
-              <YStack key={section.heading} gap={8}>
-                <Text color={palette.text} fontSize={15} fontWeight="700">
+              <YStack key={section.heading} gap="2">
+                <SizableText fontSize={15} fontWeight="700">
                   {section.heading}
-                </Text>
-                <Text color={palette.textSecondary} fontSize={13.5} lineHeight={22}>
+                </SizableText>
+                <SizableText color="color-10" fontSize={13.5} lineHeight={22}>
                   {section.body}
-                </Text>
+                </SizableText>
               </YStack>
             ))}
           </YStack>
 
-          <Text color={palette.textTertiary} fontSize={11.5} textAlign="center">
+          <SizableText color="color-9" fontSize={11.5} text="center">
             更新日期 {UPDATED_AT} · MoeKoe Music 第三方客户端
-          </Text>
+          </SizableText>
         </YStack>
       </ScrollView>
     </View>

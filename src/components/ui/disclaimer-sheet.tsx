@@ -1,7 +1,5 @@
 import { Modal, Pressable, ScrollView, StyleSheet } from 'react-native';
-import { Text, XStack, YStack } from 'tamagui';
-
-import { usePalette } from '@/hooks/use-palette';
+import { SizableText, XStack, YStack } from 'tamagui';
 
 export const DISCLAIMER_LINES: readonly string[] = [
   '0. 本程序是酷狗第三方客户端，并非酷狗官方，需要更完善的功能请下载官方客户端体验.',
@@ -43,8 +41,6 @@ export function DisclaimerSheet({
   footer,
   onClose,
 }: DisclaimerSheetProps) {
-  const palette = usePalette();
-
   function requestClose() {
     if (dismissible) {
       onClose();
@@ -52,63 +48,51 @@ export function DisclaimerSheet({
   }
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="fade"
-      onRequestClose={requestClose}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={requestClose}>
       <Pressable style={styles.overlay} onPress={requestClose}>
         <Pressable style={styles.container} onPress={(event) => event.stopPropagation()}>
-          <YStack
-            maxHeight="84%"
-            backgroundColor={palette.card}
-            borderRadius={22}
-            borderWidth={StyleSheet.hairlineWidth}
-            borderColor={palette.border}
-            overflow="hidden">
-            <ScrollView
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={styles.content}>
-              <Text color={palette.text} fontSize={21} fontWeight="800" textAlign="center">
+          <YStack maxHeight="84%" bg="color-2" rounded="2xl" overflow="hidden">
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+              <SizableText fontSize={21} fontWeight="800" text="center">
                 {title}
-              </Text>
+              </SizableText>
               {headline ? (
-                <Text color={palette.accent} fontSize={14} fontWeight="700" lineHeight={21}>
+                <SizableText
+                  color="accent-background"
+                  fontSize={14}
+                  fontWeight="700"
+                  lineHeight={21}>
                   {headline}
-                </Text>
+                </SizableText>
               ) : null}
-              <YStack gap={12}>
+              <YStack gap="3">
                 {DISCLAIMER_LINES.map((content) => (
-                  <Text key={content} color={palette.textSecondary} fontSize={13} lineHeight={20}>
+                  <SizableText key={content} color="color-10" fontSize={13} lineHeight={20}>
                     {content}
-                  </Text>
+                  </SizableText>
                 ))}
               </YStack>
             </ScrollView>
-            <XStack paddingHorizontal={20} paddingTop={8} paddingBottom={16} gap={12}>
+            <XStack px="5" pt="2" pb="4" gap="3">
               <XStack
                 flex={1}
-                height={44}
-                borderRadius={14}
-                alignItems="center"
-                justifyContent="center"
-                backgroundColor={palette.accent}
-                transition="quickest"
-                opacity="press:0.78" 
+                h={44}
+                rounded="xl"
+                items="center"
+                justify="center"
+                bg="accent-background"
+                cursor="pointer"
+                opacity="hover:0.9 press:0.78"
                 onPress={onClose}>
-                <Text color={palette.onAccent} fontSize={14.5} fontWeight="700">
+                <SizableText color="white" fontSize={14.5} fontWeight="700">
                   {confirmLabel}
-                </Text>
+                </SizableText>
               </XStack>
             </XStack>
             {footer ? (
-              <Text
-                color={palette.textTertiary}
-                fontSize={11}
-                textAlign="center"
-                paddingBottom={10}>
+              <SizableText color="color-9" fontSize={11} text="center" pb="2-5">
                 {footer}
-              </Text>
+              </SizableText>
             ) : null}
           </YStack>
         </Pressable>

@@ -1,11 +1,9 @@
-import { Ionicons } from '@expo/vector-icons';
 import {
   getRecordingPermissionsAsync,
   requestRecordingPermissionsAsync,
   setAudioModeAsync,
   useAudioStream,
 } from 'expo-audio';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -18,12 +16,11 @@ import {
 } from 'react-native';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Spinner, Text, View, XStack, YStack } from 'tamagui';
+import { Button, SizableText, Spinner, View, XStack, YStack } from 'tamagui';
 
+import { BackButton, FloatingPlayer } from '@/components/sleek';
 import { Artwork } from '@/components/ui/artwork';
-import { MiniPlayer } from '@/components/ui/mini-player';
 import { TrackActionsSheet } from '@/components/ui/track-actions-sheet';
-import { MaxContentWidth } from '@/constants/theme';
 import { playerActions, useHasTrack } from '@/features/player/store';
 import type { PlayerTrack } from '@/features/player/types';
 import {
@@ -35,6 +32,12 @@ import {
   type RecognizeMatch,
 } from '@/features/recognize/recognize-api';
 import { usePalette } from '@/hooks/use-palette';
+import {
+  Mic as MicIcon,
+  Play as PlayIcon,
+  Plus as PlusIcon,
+  Search as SearchIcon,
+} from '@/icons';
 
 type Status = 'idle' | 'recording' | 'recognizing' | 'success' | 'failed';
 
@@ -52,6 +55,7 @@ const RECORDING_AUDIO_MODE = {
 } as const;
 
 const CARD_GAP = 14;
+const FLOATING_PLAYER_HEIGHT = 76;
 
 export default function RecognizeScreen() {
   const palette = usePalette();
@@ -295,9 +299,10 @@ export default function RecognizeScreen() {
           ? errorMsg || '未识别到歌曲'
           : '靠近音源，点击按钮开始识别';
 
-  const contentWidth = Math.min(windowWidth, MaxContentWidth);
+  const contentWidth = Math.min(windowWidth, 800);
   const cardWidth = Math.min(contentWidth - 104, 300);
   const sidePadding = Math.max(0, (windowWidth - cardWidth) / 2);
+  const bottomInset = insets.bottom + (hasTrack ? FLOATING_PLAYER_HEIGHT + 24 : 0);
 
   const rippleScale = ripple.interpolate({ inputRange: [0, 1], outputRange: [1, 1.85] });
   const rippleOpacity = ripple.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 0.35, 0] });
@@ -310,48 +315,24 @@ export default function RecognizeScreen() {
   }
 
   return (
-    <View flex={1} backgroundColor={palette.background}>
-      <LinearGradient
-        colors={[palette.accentSoft, 'transparent']}
-        style={styles.headerGlow}
-      />
-
-      <YStack flex={1} paddingTop={insets.top + 8}>
-        <XStack
-          alignSelf="center"
-          width="100%"
-          maxWidth={MaxContentWidth}
-          alignItems="center"
-          gap={12}
-          paddingHorizontal={16}>
-          <XStack
-            width={38}
-            height={38}
-            borderRadius={19}
-            alignItems="center"
-            justifyContent="center"
-            backgroundColor={palette.card}
-            borderWidth={StyleSheet.hairlineWidth}
-            borderColor={palette.border}
-            transition="quickest"
-            opacity="press:0.6" scale="press:0.94" 
-            onPress={() => router.back()}>
-            <Ionicons name="chevron-back" size={20} color={palette.text} />
-          </XStack>
-          <Text color={palette.text} fontSize={19} fontWeight="800">
+    <View flex={1} bg="background">
+      <YStack flex={1} pt={insets.top + 4}>
+        <XStack self="center" width="100%" maxWidth={800} items="center" gap="3" px="3">
+          <BackButton />
+          <SizableText fontSize={19} fontWeight="800" letterSpacing={-0.3}>
             听歌识曲
-          </Text>
+          </SizableText>
         </XStack>
 
         {status === 'success' && matches.length ? (
-          <YStack flex={1} justifyContent="center" gap={22} paddingBottom={insets.bottom + 40}>
-            <YStack alignItems="center" gap={4}>
-              <Text color={palette.text} fontSize={16} fontWeight="700">
+          <YStack flex={1} justify="center" gap="5" pb={bottomInset + 40}>
+            <YStack items="center" gap="1">
+              <SizableText fontSize={16} fontWeight="700">
                 为你找到 {matches.length} 个结果
-              </Text>
-              <Text color={palette.textTertiary} fontSize={12.5}>
+              </SizableText>
+              <SizableText color="color-9" fontSize={12.5}>
                 左右滑动查看其他匹配
-              </Text>
+              </SizableText>
             </YStack>
 
             <ScrollView
@@ -370,11 +351,9 @@ export default function RecognizeScreen() {
                 <YStack
                   key={`${match.track.hash}-${index}`}
                   width={cardWidth}
-                  borderRadius={26}
+                  rounded="2xl"
                   overflow="hidden"
-                  backgroundColor={palette.card}
-                  borderWidth={StyleSheet.hairlineWidth}
-                  borderColor={palette.border}>
+                  bg="color-2">
                   <RNView>
                     <Artwork uri={match.track.coverUrl} radius={0} />
                     {match.confidence > 0 ? (
@@ -382,76 +361,68 @@ export default function RecognizeScreen() {
                         position="absolute"
                         top={10}
                         right={10}
-                        paddingHorizontal={9}
-                        paddingVertical={4}
-                        borderRadius={999}
-                        backgroundColor="rgba(0, 0, 0, 0.45)">
-                        <Text color="#FFFFFF" fontSize={11} fontWeight="700">
+                        px="2"
+                        py="1"
+                        rounded="full"
+                        bg="rgba(0, 0, 0, 0.45)">
+                        <SizableText color="#FFFFFF" fontSize={11} fontWeight="700">
                           匹配度 {Math.round(match.confidence * 100)}%
-                        </Text>
+                        </SizableText>
                       </XStack>
                     ) : null}
                   </RNView>
 
-                  <YStack paddingHorizontal={16} paddingVertical={14} gap={3} alignItems="center">
-                    <Text
-                      color={palette.text}
+                  <YStack px="4" py="3-5" gap="0-5" items="center">
+                    <SizableText
                       fontSize={16.5}
                       fontWeight="800"
                       numberOfLines={1}
-                      textAlign="center">
+                      text="center">
                       {match.track.title}
-                    </Text>
-                    <Text color={palette.textSecondary} fontSize={13} numberOfLines={1}>
+                    </SizableText>
+                    <SizableText color="color-10" fontSize={13} numberOfLines={1}>
                       {match.track.artist}
-                    </Text>
+                    </SizableText>
                     {match.track.album ? (
-                      <Text color={palette.textTertiary} fontSize={12} numberOfLines={1}>
+                      <SizableText color="color-9" fontSize={12} numberOfLines={1}>
                         {match.track.album}
-                      </Text>
+                      </SizableText>
                     ) : null}
 
-                    <XStack marginTop={12} alignItems="center" gap={10} alignSelf="stretch">
-                      <XStack
+                    <XStack mt="3" items="center" gap="2-5" self="stretch">
+                      <Button
                         flex={1}
-                        height={40}
-                        borderRadius={20}
-                        alignItems="center"
-                        justifyContent="center"
-                        gap={6}
-                        backgroundColor={palette.accent}
-                        transition="quickest"
-                        opacity="press:0.85" scale="press:0.97" 
+                        h={40}
+                        rounded="full"
+                        bg="accent-background"
+                        color="white"
+                        fontSize={13.5}
+                        fontWeight="700"
+                        icon={<PlayIcon size={14} color="white" />}
+                        scale="press:0.97"
                         onPress={() => void playerActions.playTrackNow(match.track)}>
-                        <Ionicons name="play" size={14} color={palette.onAccent} />
-                        <Text color={palette.onAccent} fontSize={13.5} fontWeight="700">
-                          播放
-                        </Text>
-                      </XStack>
-                      <XStack
-                        width={40}
-                        height={40}
-                        borderRadius={20}
-                        alignItems="center"
-                        justifyContent="center"
-                        backgroundColor={palette.cardAlt}
-                        transition="quickest"
-                        opacity="press:0.7" scale="press:0.94" 
-                        onPress={() => setActionTrack(match.track)}>
-                        <Ionicons name="add" size={19} color={palette.text} />
-                      </XStack>
-                      <XStack
-                        width={40}
-                        height={40}
-                        borderRadius={20}
-                        alignItems="center"
-                        justifyContent="center"
-                        backgroundColor={palette.cardAlt}
-                        transition="quickest"
-                        opacity="press:0.7" scale="press:0.94" 
-                        onPress={() => searchMatch(match.track)}>
-                        <Ionicons name="search" size={16} color={palette.text} />
-                      </XStack>
+                        播放
+                      </Button>
+                      <Button
+                        w={40}
+                        h={40}
+                        circular
+                        variant="quiet"
+                        bg="color-3"
+                        scale="press:0.94"
+                        icon={<PlusIcon size={19} color="color" />}
+                        onPress={() => setActionTrack(match.track)}
+                      />
+                      <Button
+                        w={40}
+                        h={40}
+                        circular
+                        variant="quiet"
+                        bg="color-3"
+                        scale="press:0.94"
+                        icon={<SearchIcon size={17} color="color" />}
+                        onPress={() => searchMatch(match.track)}
+                      />
                     </XStack>
                   </YStack>
                 </YStack>
@@ -459,113 +430,95 @@ export default function RecognizeScreen() {
             </ScrollView>
 
             {matches.length > 1 ? (
-              <XStack justifyContent="center" gap={7}>
+              <XStack justify="center" gap="1-5">
                 {matches.map((match, index) => (
                   <View
                     key={`${match.track.hash}-dot-${index}`}
                     width={index === selectedIndex ? 16 : 6}
                     height={6}
-                    borderRadius={3}
-                    transition="quickest"
-                    backgroundColor={index === selectedIndex ? palette.accent : palette.cardAlt}
+                    rounded="full"
+                    bg={index === selectedIndex ? 'accent-background' : 'color-4'}
                   />
                 ))}
               </XStack>
             ) : null}
 
-            <XStack justifyContent="center" alignItems="center" gap={4}>
-              <Text color={palette.textTertiary} fontSize={13}>
+            <XStack justify="center" items="center" gap="1">
+              <SizableText color="color-9" fontSize={13}>
                 没有找到满意的结果？
-              </Text>
-              <Text
-                color={palette.accent}
+              </SizableText>
+              <SizableText
+                color="accent-background"
                 fontSize={13.5}
                 fontWeight="700"
-                opacity="press:0.6" 
+                cursor="pointer"
+                opacity="press:0.6"
                 onPress={reset}
                 suppressHighlighting>
                 重新识别
-              </Text>
+              </SizableText>
             </XStack>
           </YStack>
         ) : (
-          <YStack
-            flex={1}
-            alignItems="center"
-            justifyContent="center"
-            gap={34}
-            paddingHorizontal={32}
-            paddingBottom={insets.bottom + 60}>
-            <YStack alignItems="center" gap={8}>
-              <Text
-                color={status === 'failed' ? palette.danger : palette.textSecondary}
-                fontSize={14.5}
-                textAlign="center"
-                lineHeight={21}>
-                {statusText}
-              </Text>
-            </YStack>
+          <YStack flex={1} items="center" justify="center" gap="8" px="8" pb={bottomInset + 60}>
+            <SizableText
+              color={status === 'failed' ? palette.danger : 'color-10'}
+              fontSize={14.5}
+              text="center"
+              lineHeight={21}>
+              {statusText}
+            </SizableText>
 
             <RNView style={styles.buttonStage}>
               <Animated.View
                 pointerEvents="none"
                 style={[
                   styles.ripple,
-                  {
-                    backgroundColor: palette.accent,
-                    opacity: rippleOpacity,
-                    transform: [{ scale: rippleScale }],
-                  },
+                  { backgroundColor: palette.accent, opacity: rippleOpacity, transform: [{ scale: rippleScale }] },
                 ]}
               />
               <Animated.View style={{ transform: [{ scale: pulseScale }] }}>
                 <XStack
-                  width={136}
-                  height={136}
-                  borderRadius={68}
+                  w={136}
+                  h={136}
+                  rounded="full"
                   overflow="hidden"
-                  alignItems="center"
-                  justifyContent="center"
-                  opacity={status === 'recognizing' ? 0.65 : 1}
-                  transition="quickest"
-                  scale="press:0.96" 
+                  items="center"
+                  justify="center"
+                  bg={recording ? '#F0424B' : 'accent-background'}
+                  cursor="pointer"
+                  opacity={`${status === 'recognizing' ? 0.65 : 1} press:0.92`}
+                  scale="press:0.96"
                   onPress={status === 'recognizing' ? undefined : toggleRecording}>
-                  <LinearGradient
-                    colors={
-                      recording
-                        ? ['#FF7A59', '#F0424B']
-                        : [palette.gradientStart, palette.gradientEnd]
-                    }
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
-                    style={StyleSheet.absoluteFill}
-                  />
                   {status === 'recognizing' ? (
                     <Spinner size="large" color="#FFFFFF" />
+                  ) : recording ? (
+                    <View w={40} h={40} rounded="lg" bg="#FFFFFF" />
                   ) : (
-                    <Ionicons name={recording ? 'stop' : 'mic'} size={46} color="#FFFFFF" />
+                    <MicIcon size={46} color="#FFFFFF" />
                   )}
                 </XStack>
               </Animated.View>
             </RNView>
 
-            <YStack alignItems="center" gap={10}>
+            <YStack items="center" gap="2-5">
               {status === 'failed' ? (
-                <Text
-                  color={palette.accent}
+                <SizableText
+                  color="accent-background"
                   fontSize={14}
                   fontWeight="700"
-                  opacity="press:0.6" 
+                  cursor="pointer"
+                  opacity="press:0.6"
                   onPress={() => void startRecording()}
                   suppressHighlighting>
                   重新识别
-                </Text>
+                </SizableText>
               ) : (
-                <Text color={palette.textTertiary} fontSize={12.5} textAlign="center" lineHeight={19}>
+                <SizableText color="color-9" fontSize={12.5} text="center" lineHeight={19}>
                   {recording
                     ? `最长录制 ${RECOGNIZE_MAX_SECONDS} 秒，可点击提前结束`
                     : '识别外放中的歌曲，人声哼唱可能无法识别'}
-                </Text>
+                </SizableText>
               )}
             </YStack>
           </YStack>
@@ -583,26 +536,15 @@ export default function RecognizeScreen() {
       />
 
       {hasTrack ? (
-        <RNView
-          pointerEvents="box-none"
-          style={[styles.miniDock, { bottom: Math.max(insets.bottom, 12) }]}>
-          <RNView pointerEvents="box-none" style={styles.miniDockInner}>
-            <MiniPlayer />
-          </RNView>
-        </RNView>
+        <YStack position="absolute" left={0} right={0} bottom={insets.bottom + 8}>
+          <FloatingPlayer />
+        </YStack>
       ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  headerGlow: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 300,
-  },
   buttonStage: {
     width: 220,
     height: 220,
@@ -614,15 +556,5 @@ const styles = StyleSheet.create({
     width: 136,
     height: 136,
     borderRadius: 68,
-  },
-  miniDock: {
-    position: 'absolute',
-    left: 16,
-    right: 16,
-    alignItems: 'center',
-  },
-  miniDockInner: {
-    width: '100%',
-    maxWidth: 680,
   },
 });

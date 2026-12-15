@@ -1,6 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
@@ -13,7 +11,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import WebView, { type WebViewMessageEvent } from 'react-native-webview';
-import { Spinner, Text, View, XStack, YStack } from 'tamagui';
+import { Button, SizableText, Spinner, View, XStack, YStack } from 'tamagui';
 
 import { QrCodeView } from '@/components/ui/qr-code-view';
 import { showToast } from '@/components/ui/toast';
@@ -31,6 +29,17 @@ import {
 } from '@/features/account/auth';
 import { claimDailyVip } from '@/features/account/vip-claim';
 import { usePalette } from '@/hooks/use-palette';
+import {
+  ArrowRight as ArrowRightIcon,
+  Check as CheckIcon,
+  CircleAlert as CircleAlertIcon,
+  Eye as EyeIcon,
+  EyeOff as EyeOffIcon,
+  RefreshCw as RefreshCwIcon,
+  Shield as ShieldIcon,
+  User as UserIcon,
+  X as XIcon,
+} from '@/icons';
 import { pickNumber, pickText, toRecord } from '@/lib/api-parse';
 import { sizedImage } from '@/lib/format';
 import { bootstrapMobileApi, mobileApi } from '@/lib/kugou-api';
@@ -78,8 +87,6 @@ const MODE_SUBTITLES: Record<LoginMode, string> = {
 const QR_LOGIN_URL_PREFIX = 'https://h5.kugou.com/apps/loginQRCode/html/index.html?qrcode=';
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
-
-type PaletteShape = ReturnType<typeof usePalette>;
 
 function buildTencentCaptchaHtml(appId: string) {
   const appIdLiteral = JSON.stringify(appId).replace(/</g, '\\u003c');
@@ -222,78 +229,53 @@ function buildTencentCaptchaHtml(appId: string) {
 </html>`;
 }
 
-function InputShell({
-  palette,
-  focused,
-  children,
-}: {
-  palette: PaletteShape;
-  focused: boolean;
-  children: ReactNode;
-}) {
+function InputShell({ focused, children }: { focused: boolean; children: ReactNode }) {
   return (
     <XStack
-      alignItems="center"
-      gap={10}
-      height={52}
-      paddingHorizontal={16}
-      borderRadius={16}
-      backgroundColor={palette.card}
+      items="center"
+      gap="2-5"
+      h={52}
+      px="4"
+      rounded="2xl"
+      bg="color-2"
       borderWidth={1}
-      borderColor={focused ? palette.accentBorder : palette.border}>
+      borderColor={focused ? 'accent-background' : 'border-color'}>
       {children}
     </XStack>
   );
 }
 
-function GradientButton({
-  palette,
+function PrimaryButton({
   label,
   busy,
   disabled,
   onPress,
 }: {
-  palette: PaletteShape;
   label: string;
   busy: boolean;
   disabled: boolean;
   onPress: () => void;
 }) {
   return (
-    <XStack
-      height={52}
-      borderRadius={26}
-      overflow="hidden"
-      alignItems="center"
-      justifyContent="center"
-      
-      transition="quickest"
-      scale="press:0.98" opacity={`${disabled && !busy ? 0.55 : 1} press:0.85`} 
-      onPress={() => {
-        if (!disabled && !busy) {
-          onPress();
-        }
-      }}>
-      <LinearGradient
-        colors={[palette.gradientStart, palette.gradientEnd]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
-      {busy ? (
-        <Spinner size="small" color="#FFFFFF" />
-      ) : (
-        <Text color="#FFFFFF" fontSize={15.5} fontWeight="700" letterSpacing={1}>
-          {label}
-        </Text>
-      )}
-    </XStack>
+    <Button
+      h={52}
+      rounded="full"
+      bg="accent-background"
+      color="white"
+      fontSize={15.5}
+      fontWeight="700"
+      letterSpacing={1}
+      disabled={disabled || busy}
+      opacity={`${disabled && !busy ? 0.55 : 1} press:0.85`}
+      scale="press:0.98"
+      onPress={onPress}>
+      {busy ? <Spinner size="small" color="#FFFFFF" /> : label}
+    </Button>
   );
 }
 
 function TencentCaptchaModal({
   visible,
-  palette,
   txAppId,
   run,
   failed,
@@ -307,7 +289,6 @@ function TencentCaptchaModal({
   onError,
 }: {
   visible: boolean;
-  palette: PaletteShape;
   txAppId: string;
   run: number;
   failed: boolean;
@@ -320,6 +301,7 @@ function TencentCaptchaModal({
   onCancel: () => void;
   onError: (message: string) => void;
 }) {
+  const palette = usePalette();
   const html = useMemo(() => buildTencentCaptchaHtml(txAppId), [txAppId]);
 
   function handleMessage(event: WebViewMessageEvent) {
@@ -363,77 +345,63 @@ function TencentCaptchaModal({
       onRequestClose={onClose}>
       <View
         flex={1}
-        backgroundColor={palette.background}
-        paddingTop={(Platform.OS === 'android' ? topInset : 0) + 10}
-        paddingBottom={bottomInset + 16}>
-        <XStack height={44} alignItems="center" paddingHorizontal={18}>
-          <XStack
-            width={36}
-            height={36}
-            borderRadius={18}
-            alignItems="center"
-            justifyContent="center"
-            backgroundColor={palette.cardAlt}
-            
-            transition="quickest"
-            opacity={`${busy ? 0.55 : 1} press:0.6`} scale="press:0.92" 
+        bg="background"
+        pt={(Platform.OS === 'android' ? topInset : 0) + 10}
+        pb={bottomInset + 16}>
+        <XStack h={44} items="center" px="4">
+          <Button
+            size="sm"
+            circular
+            variant="quiet"
+            w={36}
+            h={36}
+            bg="color-3"
+            disabled={busy}
+            opacity={`${busy ? 0.55 : 1} press:0.6`}
+            scale="press:0.92"
+            icon={<XIcon size={19} color="color-10" />}
             onPress={() => {
               if (!busy) {
                 onClose();
               }
-            }}>
-            <Ionicons name="close" size={19} color={palette.textSecondary} />
-          </XStack>
-          <Text flex={1} color={palette.text} fontSize={15} fontWeight="700" textAlign="center">
+            }}
+          />
+          <SizableText flex={1} fontSize={15} fontWeight="700" text="center">
             滑块安全验证
-          </Text>
-          <View width={36} />
+          </SizableText>
+          <View w={36} />
         </XStack>
 
         {failed ? (
-          <YStack flex={1} alignItems="center" justifyContent="center" gap={14} padding={28}>
-            <XStack
-              width={52}
-              height={52}
-              borderRadius={26}
-              alignItems="center"
-              justifyContent="center"
-              backgroundColor={palette.cardAlt}>
-              <Ionicons name="alert-circle-outline" size={28} color={palette.danger} />
+          <YStack flex={1} items="center" justify="center" gap="3-5" p="7">
+            <XStack w={52} h={52} rounded="full" items="center" justify="center" bg="color-3">
+              <CircleAlertIcon size={28} color={palette.danger} />
             </XStack>
-            <YStack alignItems="center" gap={6}>
-              <Text color={palette.text} fontSize={16} fontWeight="700">
+            <YStack items="center" gap="1-5">
+              <SizableText fontSize={16} fontWeight="700">
                 滑块验证未完成
-              </Text>
-              <Text color={palette.textTertiary} fontSize={12.5} textAlign="center" lineHeight={18}>
+              </SizableText>
+              <SizableText color="color-9" fontSize={12.5} text="center" lineHeight={18}>
                 请重新打开验证码后继续验证
-              </Text>
+              </SizableText>
             </YStack>
-            <YStack width="100%" maxWidth={360} gap={10} marginTop={12}>
-              <GradientButton
-                palette={palette}
-                label="重新打开验证"
-                busy={false}
-                disabled={busy}
-                onPress={onRetry}
-              />
-              <XStack
-                height={44}
-                alignItems="center"
-                justifyContent="center"
-                borderRadius={16}
-                backgroundColor={palette.cardAlt}
-                transition="quickest"
-                opacity="press:0.6" 
+            <YStack width="100%" maxWidth={360} gap="2-5" mt="3">
+              <PrimaryButton label="重新打开验证" busy={false} disabled={busy} onPress={onRetry} />
+              <Button
+                h={44}
+                rounded="2xl"
+                bg="color-3"
+                color="color-10"
+                fontSize={13.5}
+                fontWeight="600"
+                scale="press:0.97"
                 onPress={onClose}>
-                <Text color={palette.textSecondary} fontSize={13.5} fontWeight="600">
-                  返回重新登录
-                </Text>
-              </XStack>
+                返回重新登录
+              </Button>
             </YStack>
           </YStack>
         ) : (
-          <View flex={1} marginTop={8} backgroundColor={palette.background}>
+          <View flex={1} mt="2" bg="background">
             <WebView
               key={`${txAppId}-${run}`}
               originWhitelist={['https://*']}
@@ -455,18 +423,15 @@ function TencentCaptchaModal({
             {busy ? (
               <YStack
                 position="absolute"
-                top={0}
-                left={0}
-                right={0}
-                bottom={0}
-                alignItems="center"
-                justifyContent="center"
-                gap={10}
-                backgroundColor="rgba(255, 255, 255, 0.82)">
-                <Spinner size="large" color={palette.accent} />
-                <Text color="#6E7386" fontSize={13.5} fontWeight="600">
+                inset={0}
+                items="center"
+                justify="center"
+                gap="2-5"
+                bg="rgba(255, 255, 255, 0.82)">
+                <Spinner size="large" color="accent-background" />
+                <SizableText color="#6E7386" fontSize={13.5} fontWeight="600">
                   正在提交验证...
-                </Text>
+                </SizableText>
               </YStack>
             ) : null}
           </View>
@@ -923,7 +888,7 @@ export default function LoginScreen() {
             : '二维码状态获取失败，请刷新重试';
 
   return (
-    <View flex={1} backgroundColor={palette.background}>
+    <View flex={1} bg="background">
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -936,74 +901,69 @@ export default function LoginScreen() {
               paddingBottom: insets.bottom + 28,
             },
           ]}>
-          <XStack justifyContent="flex-end">
-            <XStack
-              width={36}
-              height={36}
-              borderRadius={18}
-              alignItems="center"
-              justifyContent="center"
-              backgroundColor={palette.cardAlt}
-              transition="quickest"
-              opacity="press:0.6" scale="press:0.92" 
-              onPress={() => router.back()}>
-              <Ionicons name="close" size={19} color={palette.textSecondary} />
-            </XStack>
+          <XStack justify="flex-end">
+            <Button
+              size="sm"
+              circular
+              variant="quiet"
+              w={36}
+              h={36}
+              bg="color-3"
+              scale="press:0.92"
+              icon={<XIcon size={19} color="color-10" />}
+              onPress={() => router.back()}
+            />
           </XStack>
 
-          <YStack alignItems="center" gap={14} marginTop={20}>
+          <YStack items="center" gap="3-5" mt="5">
             <Image
               source={require('@/assets/images/icon.png')}
               style={styles.brandIcon}
               contentFit="cover"
             />
-            <YStack alignItems="center" gap={6}>
-              <Text color={palette.text} fontSize={23} fontWeight="800" letterSpacing={0.4}>
+            <YStack items="center" gap="1-5">
+              <SizableText fontSize={23} fontWeight="800" letterSpacing={-0.3}>
                 登录 MoeKoe
-              </Text>
-              <Text color={palette.textTertiary} fontSize={13}>
+              </SizableText>
+              <SizableText color="color-9" fontSize={13}>
                 {MODE_SUBTITLES[mode]}
-              </Text>
+              </SizableText>
             </YStack>
           </YStack>
 
-          <XStack backgroundColor={palette.cardAlt} borderRadius={14} padding={3} marginTop={26}>
+          <XStack bg="color-3" rounded="xl" p="1" mt="6">
             {LOGIN_MODES.map((item) => {
               const active = mode === item.key;
               return (
                 <XStack
                   key={item.key}
                   flex={1}
-                  height={38}
-                  borderRadius={11}
-                  alignItems="center"
-                  justifyContent="center"
-                  backgroundColor={active ? palette.card : 'transparent'}
-                  transition="quickest"
-                  opacity="press:0.7" 
+                  h={38}
+                  rounded="lg"
+                  items="center"
+                  justify="center"
+                  bg={active ? 'color-1' : 'transparent'}
+                  cursor="pointer"
+                  opacity="hover:0.9 press:0.7"
                   onPress={() => switchMode(item.key)}>
-                  <Text
-                    color={active ? palette.accent : palette.textSecondary}
+                  <SizableText
+                    color={active ? 'accent-background' : 'color-10'}
                     fontSize={13.5}
                     fontWeight={active ? '700' : '600'}>
                     {item.label}
-                  </Text>
+                  </SizableText>
                 </XStack>
               );
             })}
           </XStack>
 
           {mode === 'sms' && !accountOptions ? (
-            <YStack gap={12} marginTop={24}>
-              <InputShell palette={palette} focused={phoneFocused}>
-                <Text color={palette.textSecondary} fontSize={14.5} fontWeight="600">
+            <YStack gap="3" mt="6">
+              <InputShell focused={phoneFocused}>
+                <SizableText color="color-10" fontSize={14.5} fontWeight="600">
                   +86
-                </Text>
-                <View
-                  width={StyleSheet.hairlineWidth}
-                  height={18}
-                  backgroundColor={palette.border}
-                />
+                </SizableText>
+                <View w={StyleSheet.hairlineWidth} h={18} bg="border-color" />
                 <TextInput
                   value={phone}
                   onChangeText={(value) => setPhone(value.replace(/[^\d]/g, '').slice(0, 11))}
@@ -1020,16 +980,16 @@ export default function LoginScreen() {
                 />
               </InputShell>
 
-              <XStack gap={10}>
+              <XStack gap="2-5">
                 <XStack
                   flex={1}
-                  alignItems="center"
-                  height={52}
-                  paddingHorizontal={16}
-                  borderRadius={16}
-                  backgroundColor={palette.card}
+                  items="center"
+                  h={52}
+                  px="4"
+                  rounded="2xl"
+                  bg="color-2"
                   borderWidth={1}
-                  borderColor={codeFocused ? palette.accentBorder : palette.border}>
+                  borderColor={codeFocused ? 'accent-background' : 'border-color'}>
                   <TextInput
                     value={code}
                     onChangeText={(value) => setCode(value.replace(/[^\d]/g, '').slice(0, 8))}
@@ -1046,33 +1006,32 @@ export default function LoginScreen() {
                 </XStack>
                 <XStack
                   minWidth={104}
-                  height={52}
-                  paddingHorizontal={16}
-                  borderRadius={16}
-                  alignItems="center"
-                  justifyContent="center"
-                  backgroundColor={palette.accentSoft}
-                  
-                  transition="quickest"
-                  opacity={`${countdown > 0 || sendingCode || loggingIn ? 0.55 : 1} press:0.5`} scale="press:0.97" 
+                  h={52}
+                  px="4"
+                  rounded="2xl"
+                  items="center"
+                  justify="center"
+                  bg="color-3"
+                  cursor="pointer"
+                  opacity={`${countdown > 0 || sendingCode || loggingIn ? 0.55 : 1} press:0.5`}
+                  scale="press:0.97"
                   onPress={() => {
                     if (countdown <= 0 && !sendingCode && !loggingIn) {
                       void handleSendCode();
                     }
                   }}>
                   {sendingCode ? (
-                    <Spinner size="small" color={palette.accent} />
+                    <Spinner size="small" color="accent-background" />
                   ) : (
-                    <Text color={palette.accent} fontSize={13.5} fontWeight="700">
+                    <SizableText color="accent-background" fontSize={13.5} fontWeight="700">
                       {countdown > 0 ? `${countdown}s 后重发` : '获取验证码'}
-                    </Text>
+                    </SizableText>
                   )}
                 </XStack>
               </XStack>
 
-              <YStack marginTop={8}>
-                <GradientButton
-                  palette={palette}
+              <YStack mt="2">
+                <PrimaryButton
                   label="登录"
                   busy={loggingIn}
                   disabled={!canSubmitSms}
@@ -1083,23 +1042,21 @@ export default function LoginScreen() {
           ) : null}
 
           {mode === 'sms' && accountOptions ? (
-            <YStack gap={10} marginTop={24}>
+            <YStack gap="2-5" mt="6">
               {accountOptions.map((option) => {
                 const avatarUrl = sizedImage(option.pic, 120);
                 const busy = pendingUserid === option.userid && loggingIn;
                 return (
                   <XStack
                     key={option.userid}
-                    alignItems="center"
-                    gap={12}
-                    padding={12}
-                    borderRadius={16}
-                    backgroundColor={palette.card}
-                    borderWidth={1}
-                    borderColor={palette.border}
-                    
-                    transition="quickest"
-                    opacity={`${loggingIn && !busy ? 0.55 : 1} press:0.7`} scale="press:0.99" 
+                    items="center"
+                    gap="3"
+                    p="3"
+                    rounded="2xl"
+                    bg="color-2"
+                    cursor="pointer"
+                    opacity={`${loggingIn && !busy ? 0.55 : 1} press:0.7`}
+                    scale="press:0.99"
                     onPress={() => {
                       if (!loggingIn) {
                         void handleSmsLogin(option.userid);
@@ -1108,59 +1065,51 @@ export default function LoginScreen() {
                     {avatarUrl ? (
                       <Image source={{ uri: avatarUrl }} style={styles.accountAvatar} />
                     ) : (
-                      <XStack
-                        width={44}
-                        height={44}
-                        borderRadius={22}
-                        alignItems="center"
-                        justifyContent="center"
-                        backgroundColor={palette.cardAlt}>
-                        <Ionicons name="person" size={20} color={palette.textTertiary} />
+                      <XStack w={44} h={44} rounded="full" items="center" justify="center" bg="color-3">
+                        <UserIcon size={20} color="color-9" />
                       </XStack>
                     )}
-                    <YStack flex={1} gap={3}>
-                      <Text color={palette.text} fontSize={14.5} fontWeight="700" numberOfLines={1}>
+                    <YStack flex={1} gap="0-5">
+                      <SizableText fontSize={14.5} fontWeight="700" numberOfLines={1}>
                         {option.nickname || '未命名用户'}
-                      </Text>
-                      <Text color={palette.textTertiary} fontSize={12}>
+                      </SizableText>
+                      <SizableText color="color-9" fontSize={12}>
                         UID {option.userid}
                         {option.grade ? ` · Lv.${option.grade}` : ''}
-                      </Text>
+                      </SizableText>
                     </YStack>
                     {busy ? (
-                      <Spinner size="small" color={palette.accent} />
+                      <Spinner size="small" color="accent-background" />
                     ) : (
-                      <Ionicons name="chevron-forward" size={16} color={palette.textTertiary} />
+                      <ArrowRightIcon size={16} color="color-9" />
                     )}
                   </XStack>
                 );
               })}
 
-              <XStack
-                height={44}
-                alignItems="center"
-                justifyContent="center"
-                borderRadius={16}
-                backgroundColor={palette.cardAlt}
-                marginTop={4}
-                transition="quickest"
-                opacity="press:0.6" 
+              <Button
+                h={44}
+                rounded="2xl"
+                bg="color-3"
+                color="color-10"
+                fontSize={13.5}
+                fontWeight="600"
+                mt="1"
+                scale="press:0.97"
                 onPress={() => {
                   if (!loggingIn) {
                     setAccountOptions(null);
                     setNotice(null);
                   }
                 }}>
-                <Text color={palette.textSecondary} fontSize={13.5} fontWeight="600">
-                  返回重新输入
-                </Text>
-              </XStack>
+                返回重新输入
+              </Button>
             </YStack>
           ) : null}
 
           {mode === 'password' && !ssa ? (
-            <YStack gap={12} marginTop={24}>
-              <InputShell palette={palette} focused={accountFocused}>
+            <YStack gap="3" mt="6">
+              <InputShell focused={accountFocused}>
                 <TextInput
                   value={account}
                   onChangeText={setAccount}
@@ -1179,7 +1128,7 @@ export default function LoginScreen() {
                 />
               </InputShell>
 
-              <InputShell palette={palette} focused={passwordFocused}>
+              <InputShell focused={passwordFocused}>
                 <TextInput
                   value={password}
                   onChangeText={setPassword}
@@ -1196,22 +1145,17 @@ export default function LoginScreen() {
                   editable={!passwordLoggingIn}
                   style={[styles.input, { color: palette.text }]}
                 />
-                <XStack
-                  padding={6}
-                  transition="quickest"
-                  opacity="press:0.5" 
-                  onPress={() => setShowPassword((value) => !value)}>
-                  <Ionicons
-                    name={showPassword ? 'eye-off-outline' : 'eye-outline'}
-                    size={18}
-                    color={palette.textTertiary}
-                  />
+                <XStack p="1-5" cursor="pointer" opacity="press:0.5" onPress={() => setShowPassword((value) => !value)}>
+                  {showPassword ? (
+                    <EyeOffIcon size={18} color="color-9" />
+                  ) : (
+                    <EyeIcon size={18} color="color-9" />
+                  )}
                 </XStack>
               </InputShell>
 
-              <YStack marginTop={8}>
-                <GradientButton
-                  palette={palette}
+              <YStack mt="2">
+                <PrimaryButton
                   label="登录"
                   busy={passwordLoggingIn}
                   disabled={!canSubmitPassword}
@@ -1222,26 +1166,20 @@ export default function LoginScreen() {
           ) : null}
 
           {mode === 'password' && ssa?.type === 'sms' ? (
-            <YStack gap={12} marginTop={24}>
-              <YStack alignItems="center" gap={8} marginBottom={4}>
-                <XStack
-                  width={44}
-                  height={44}
-                  borderRadius={22}
-                  alignItems="center"
-                  justifyContent="center"
-                  backgroundColor={palette.accentSoft}>
-                  <Ionicons name="shield-checkmark-outline" size={22} color={palette.accent} />
+            <YStack gap="3" mt="6">
+              <YStack items="center" gap="2" mb="1">
+                <XStack w={44} h={44} rounded="full" items="center" justify="center" bg="color-3">
+                  <ShieldIcon size={22} color="accent-background" />
                 </XStack>
-                <Text color={palette.text} fontSize={15} fontWeight="700">
+                <SizableText fontSize={15} fontWeight="700">
                   短信安全验证
-                </Text>
-                <Text color={palette.textTertiary} fontSize={12.5} textAlign="center">
+                </SizableText>
+                <SizableText color="color-9" fontSize={12.5} text="center">
                   请输入酷狗发送至该账号绑定手机的验证码
-                </Text>
+                </SizableText>
               </YStack>
 
-              <InputShell palette={palette} focused={ssaCodeFocused}>
+              <InputShell focused={ssaCodeFocused}>
                 <TextInput
                   value={ssaCode}
                   onChangeText={(value) => setSsaCode(value.replace(/[^\d]/g, '').slice(0, 8))}
@@ -1257,22 +1195,21 @@ export default function LoginScreen() {
                 />
               </InputShell>
 
-              <YStack marginTop={8} gap={10}>
-                <GradientButton
-                  palette={palette}
+              <YStack mt="2" gap="2-5">
+                <PrimaryButton
                   label="验证并登录"
                   busy={verifying || passwordLoggingIn}
                   disabled={!canSubmitSsa}
                   onPress={() => void handleVerifySsa()}
                 />
-                <XStack
-                  height={44}
-                  alignItems="center"
-                  justifyContent="center"
-                  borderRadius={16}
-                  backgroundColor={palette.cardAlt}
-                  transition="quickest"
-                  opacity="press:0.6" 
+                <Button
+                  h={44}
+                  rounded="2xl"
+                  bg="color-3"
+                  color="color-10"
+                  fontSize={13.5}
+                  fontWeight="600"
+                  scale="press:0.97"
                   onPress={() => {
                     if (!verifying && !passwordLoggingIn) {
                       setSsa(null);
@@ -1281,30 +1218,26 @@ export default function LoginScreen() {
                       setNotice(null);
                     }
                   }}>
-                  <Text color={palette.textSecondary} fontSize={13.5} fontWeight="600">
-                    返回重新登录
-                  </Text>
-                </XStack>
+                  返回重新登录
+                </Button>
               </YStack>
             </YStack>
           ) : null}
 
           {mode === 'qr' ? (
-            <YStack alignItems="center" gap={16} marginTop={28}>
+            <YStack items="center" gap="4" mt="7">
               <View position="relative">
                 {qrState.url ? (
                   <QrCodeView value={qrState.url} size={228} />
                 ) : (
                   <View
-                    width={228}
-                    height={228}
-                    borderRadius={18}
-                    backgroundColor={palette.card}
-                    borderWidth={1}
-                    borderColor={palette.border}
-                    alignItems="center"
-                    justifyContent="center">
-                    <Spinner size="large" color={palette.accent} />
+                    w={228}
+                    h={228}
+                    rounded="2xl"
+                    bg="color-2"
+                    items="center"
+                    justify="center">
+                    <Spinner size="large" color="accent-background" />
                   </View>
                 )}
 
@@ -1313,125 +1246,115 @@ export default function LoginScreen() {
                 qrState.phase === 'error' ? (
                   <YStack
                     position="absolute"
-                    top={0}
-                    left={0}
-                    right={0}
-                    bottom={0}
-                    borderRadius={18}
-                    backgroundColor="rgba(255, 255, 255, 0.94)"
-                    alignItems="center"
-                    justifyContent="center"
-                    gap={10}>
+                    inset={0}
+                    rounded="2xl"
+                    bg="rgba(255, 255, 255, 0.94)"
+                    items="center"
+                    justify="center"
+                    gap="2-5">
                     {qrState.phase === 'scanned' ? (
                       <>
-                        <Ionicons name="checkmark-circle" size={44} color={palette.accent} />
-                        <YStack alignItems="center" gap={4}>
-                          <Text color="#12131F" fontSize={14.5} fontWeight="700">
+                        <CheckIcon size={44} color="accent-background" />
+                        <YStack items="center" gap="1">
+                          <SizableText color="#12131F" fontSize={14.5} fontWeight="700">
                             {qrState.nickname ? `${qrState.nickname} 已扫码` : '已扫码'}
-                          </Text>
-                          <Text color="#6E7386" fontSize={12.5}>
+                          </SizableText>
+                          <SizableText color="#6E7386" fontSize={12.5}>
                             请在酷狗音乐 App 上确认登录
-                          </Text>
+                          </SizableText>
                         </YStack>
                       </>
                     ) : (
                       <>
-                        <Text color="#12131F" fontSize={14.5} fontWeight="700">
+                        <SizableText color="#12131F" fontSize={14.5} fontWeight="700">
                           {qrState.phase === 'expired' ? '二维码已过期' : '二维码状态获取失败'}
-                        </Text>
-                        <XStack
-                          height={38}
-                          paddingHorizontal={18}
-                          borderRadius={19}
-                          alignItems="center"
-                          justifyContent="center"
-                          gap={6}
-                          backgroundColor={palette.accent}
-                          transition="quickest"
-                          opacity="press:0.8" scale="press:0.97" 
+                        </SizableText>
+                        <Button
+                          h={38}
+                          px="4"
+                          rounded="full"
+                          bg="accent-background"
+                          color="white"
+                          fontSize={13}
+                          fontWeight="700"
+                          icon={<RefreshCwIcon size={15} color="#FFFFFF" />}
+                          scale="press:0.97"
                           onPress={refreshQr}>
-                          <Ionicons name="refresh" size={15} color="#FFFFFF" />
-                          <Text color="#FFFFFF" fontSize={13} fontWeight="700">
-                            刷新二维码
-                          </Text>
-                        </XStack>
+                          刷新二维码
+                        </Button>
                       </>
                     )}
                   </YStack>
                 ) : null}
               </View>
 
-              <Text color={palette.textTertiary} fontSize={12.5} textAlign="center">
+              <SizableText color="color-9" fontSize={12.5} text="center">
                 {qrTip}
-              </Text>
+              </SizableText>
             </YStack>
           ) : null}
 
-          <XStack
-            marginTop={16}
-            flexWrap="wrap"
-            alignItems="center"
-            justifyContent="center"
-            gap={6}
-            paddingVertical={4}>
+          <XStack mt="4" flexWrap="wrap" items="center" justify="center" gap="1-5" py="1">
             <XStack
-              width={20}
-              height={20}
-              borderRadius={6}
+              w={20}
+              h={20}
+              rounded="sm"
               borderWidth={1.5}
-              alignItems="center"
-              justifyContent="center"
-              backgroundColor={agreed ? palette.accent : 'transparent'}
-              borderColor={agreed ? palette.accent : palette.border}
-              transition="quickest"
-              opacity="press:0.7" 
+              items="center"
+              justify="center"
+              bg={agreed ? 'accent-background' : 'transparent'}
+              borderColor={agreed ? 'accent-background' : 'border-color'}
+              cursor="pointer"
+              opacity="press:0.7"
               accessibilityRole="checkbox"
               accessibilityState={{ checked: agreed }}
               accessibilityLabel="同意用户协议与隐私政策"
               onPress={() => setAgreed((value) => !value)}>
-              {agreed ? <Ionicons name="checkmark" size={13} color={palette.onAccent} /> : null}
+              {agreed ? <CheckIcon size={13} color="white" /> : null}
             </XStack>
-            <Text color={palette.textTertiary} fontSize={12}>
+            <SizableText color="color-9" fontSize={12}>
               我已阅读并同意
-            </Text>
-            <Text
-              color={palette.accent}
+            </SizableText>
+            <SizableText
+              color="accent-background"
               fontSize={12}
               fontWeight="600"
-              opacity="press:0.6" 
+              cursor="pointer"
+              opacity="press:0.6"
               suppressHighlighting
               onPress={() => router.push('/terms?type=user')}>
               《用户协议》
-            </Text>
-            <Text color={palette.textTertiary} fontSize={12}>
+            </SizableText>
+            <SizableText color="color-9" fontSize={12}>
               与
-            </Text>
-            <Text
-              color={palette.accent}
+            </SizableText>
+            <SizableText
+              color="accent-background"
               fontSize={12}
               fontWeight="600"
-              opacity="press:0.6" 
+              cursor="pointer"
+              opacity="press:0.6"
               suppressHighlighting
               onPress={() => router.push('/terms?type=privacy')}>
               《隐私政策》
-            </Text>
+            </SizableText>
           </XStack>
 
-          <XStack minHeight={20} justifyContent="center" alignItems="center" marginTop={12}>
+          <XStack minHeight={20} justify="center" items="center" mt="3">
             {notice ? (
-              <Text
-                color={notice.tone === 'error' ? palette.danger : palette.textTertiary}
+              <SizableText
+                color={notice.tone === 'error' ? palette.danger : 'color-9'}
                 fontSize={12.5}
-                textAlign="center">
+                text="center">
                 {notice.text}
-              </Text>
+              </SizableText>
             ) : null}
           </XStack>
 
-          <YStack flex={1} justifyContent="flex-end" alignItems="center" marginTop={30}>
-            <Text color={palette.textTertiary} fontSize={11} textAlign="center" lineHeight={17}>
+          <YStack flex={1} justify="flex-end" items="center" mt="7">
+            <SizableText color="color-9" fontSize={11} text="center" lineHeight={17}>
               登录凭证仅保存在本机安全存储，用于同步你的酷狗账号数据
-            </Text>
+            </SizableText>
           </YStack>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -1439,7 +1362,6 @@ export default function LoginScreen() {
       {ssa?.type === 'tencent' ? (
         <TencentCaptchaModal
           visible={mode === 'password'}
-          palette={palette}
           txAppId={ssa.txAppId}
           run={captchaRun}
           failed={captchaFailed}

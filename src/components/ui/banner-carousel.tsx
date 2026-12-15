@@ -10,7 +10,6 @@ import {
 import { View } from 'tamagui';
 
 import type { HomeBanner } from '@/features/home/load-home-data';
-import { usePalette } from '@/hooks/use-palette';
 
 const AUTO_SCROLL_INTERVAL_MS = 4200;
 const BANNER_GAP = 12;
@@ -34,7 +33,6 @@ export function BannerCarousel({
   bannerHeight,
   onPressBanner,
 }: BannerCarouselProps) {
-  const palette = usePalette();
   const scrollRef = useRef<ScrollView>(null);
   const offsetRef = useRef(0);
   const interactingRef = useRef(false);
@@ -140,11 +138,11 @@ export function BannerCarousel({
             key={key}
             width={bannerWidth}
             height={bannerHeight}
-            borderRadius={22}
+            rounded="2xl"
             overflow="hidden"
-            backgroundColor={palette.cardAlt}
-            transition="quickest"
-             
+            bg="color-3"
+            cursor={navigable ? 'pointer' : undefined}
+            opacity="press:0.95"
             onPress={navigable ? () => onPressBanner(banner) : undefined}>
             <Image
               source={banner.imageUrl ?? undefined}
