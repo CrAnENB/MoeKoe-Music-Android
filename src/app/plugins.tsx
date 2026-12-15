@@ -25,7 +25,11 @@ import {
 } from '@/icons';
 
 function openUrl(target: string) {
-  if (!target) {
+  // 清单来自远程 JSON，只放行 http(s) 链接，避免被填进 intent://、javascript: 等 scheme
+  if (!/^https?:\/\//i.test(target)) {
+    if (target) {
+      showToast('链接无效，无法打开');
+    }
     return;
   }
 

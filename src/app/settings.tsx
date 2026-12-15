@@ -1,8 +1,8 @@
 import Constants from 'expo-constants';
 import { Image } from 'expo-image';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import * as Updates from 'expo-updates';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Switch } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { H2, SizableText, View, XStack, YStack } from 'tamagui';
@@ -96,6 +96,12 @@ export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const { themeMode, quality, wifiOnly, autoNext } = useSettings();
   const [loggedIn, setLoggedIn] = useState(() => isLoggedIn());
+  // 从登录页返回后刷新登录态，保证「退出登录」行及时出现
+  useFocusEffect(
+    useCallback(() => {
+      setLoggedIn(isLoggedIn());
+    }, [])
+  );
   const [aboutVisible, setAboutVisible] = useState(false);
   const [qualityOpen, setQualityOpen] = useState(false);
   const [checking, setChecking] = useState(false);

@@ -197,6 +197,32 @@ await check('playlist_del：不传 type 时保持旧默认 1（收藏）', async
   assertEqual(seen[0].type, 1, '未给 type 时应为 1');
 });
 
+console.log('\n── web-url：应用内网页域名白名单 ──');
+
+const { isTrustedUrl } = await import(new URL('../src/lib/web-url.ts', import.meta.url).href);
+
+check('反斜杠绕过必须被拦截（WebView 会把 \\ 当 /，真实主机是 evil.com）', () => {
+  assertEqual(isTrustedUrl('https://evil.com\\@www.kugou.com/'), false, '反斜杠绕过不该放行');
+});
+
+check('userinfo 绕过必须被拦截', () => {
+  assertEqual(isTrustedUrl('https://www.kugou.com@evil.com/'), false, 'userinfo 伪装不该放行');
+  assertEqual(isTrustedUrl('https://www.kugou.com\\@evil.com/'), false, 'userinfo 伪装不该放行');
+});
+
+check('后缀伪装必须被拦截', () => {
+  assertEqual(isTrustedUrl('https://evil-kugou.com/'), false, 'evil-kugou.com 不该放行');
+  assertEqual(isTrustedUrl('https://www.kugou.com.evil.com/'), false, 'kugou.com.evil.com 不该放行');
+  assertEqual(isTrustedUrl('http://www.kugou.com/'), false, 'http 不该放行');
+});
+
+check('合法白名单域名正常放行', () => {
+  assertEqual(isTrustedUrl('https://www.kugou.com/x'), true, 'www.kugou.com 应放行');
+  assertEqual(isTrustedUrl('https://www.kugou.com:443/x'), true, '带端口应放行');
+  assertEqual(isTrustedUrl('https://kugou.com'), true, '裸域应放行');
+  assertEqual(isTrustedUrl('https://www.kugou.com./x'), true, '末尾点应放行');
+});
+
 console.log('\n── 结果 ──');
 console.log(`${pass} pass / ${fail} fail`);
 if (fail > 0) {

@@ -181,6 +181,7 @@ export default function SearchScreen() {
   const { width: windowWidth } = useWindowDimensions();
   const inputRef = useRef<TextInput>(null);
   const searchIdRef = useRef(0);
+  const suggestSeqRef = useRef(0);
   const params = useLocalSearchParams<{ q?: string }>();
   const initialQuery = typeof params.q === 'string' ? params.q.trim() : '';
 
@@ -223,6 +224,8 @@ export default function SearchScreen() {
 
   useEffect(() => {
     const trimmed = query.trim();
+    // 每次输入变化都作废进行中的联想请求，避免旧响应把已清空/已搜索的联想列表又写回来
+    const seq = ++suggestSeqRef.current;
     if (!trimmed || trimmed === results.keyword) {
       setSuggestions([]);
       return;
@@ -231,6 +234,9 @@ export default function SearchScreen() {
     const timer = setTimeout(() => {
       fetchSuggestions(trimmed)
         .then((items) => {
+          if (seq !== suggestSeqRef.current) {
+            return;
+          }
           startTransition(() => setSuggestions(items));
         })
         .catch(() => {});

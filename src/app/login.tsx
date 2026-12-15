@@ -450,6 +450,9 @@ export default function LoginScreen() {
   const [notice, setNotice] = useState<Notice | null>(null);
   // 登录前必须明示同意用户协议与隐私政策;扫码登录没有按钮,统一在 finishLogin 拦截
   const [agreed, setAgreed] = useState(false);
+  // 扫码轮询在 effect 里闭包执行,读 ref 才能拿到最新的勾选状态
+  const agreedRef = useRef(agreed);
+  agreedRef.current = agreed;
 
   // 验证码登录
   const [phone, setPhone] = useState('');
@@ -490,7 +493,8 @@ export default function LoginScreen() {
   }, [countdown]);
 
   useEffect(() => {
-    if (mode !== 'qr') {
+    // 未勾选协议时不生成也不轮询二维码：扫码确认后会话层会立刻把 token 落库，事后再拦已经来不及
+    if (mode !== 'qr' || !agreed) {
       return;
     }
 
@@ -499,11 +503,11 @@ export default function LoginScreen() {
     void startQrLogin(run);
 
     return () => {
-      // 离开扫码方式或卸载页面时使进行中的轮询失效
+      // 离开扫码方式、取消勾选或卸载页面时使进行中的轮询失效
       qrRunRef.current += 1;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode]);
+  }, [mode, agreed]);
 
   function switchMode(next: LoginMode) {
     if (next === mode) {
@@ -520,7 +524,7 @@ export default function LoginScreen() {
   }
 
   function finishLogin() {
-    if (!agreed) {
+    if (!agreedRef.current) {
       setNotice({ text: '请先阅读并同意《用户协议》与《隐私政策》', tone: 'error' });
       return;
     }
@@ -1226,70 +1230,87 @@ export default function LoginScreen() {
 
           {mode === 'qr' ? (
             <YStack items="center" gap="4" mt="7">
-              <View position="relative">
-                {qrState.url ? (
-                  <QrCodeView value={qrState.url} size={228} />
-                ) : (
-                  <View
-                    w={228}
-                    h={228}
-                    rounded="2xl"
-                    bg="color-2"
-                    items="center"
-                    justify="center">
-                    <Spinner size="large" color="accent-background" />
-                  </View>
-                )}
+              {!agreed ? (
+                <YStack
+                  w={228}
+                  h={228}
+                  rounded="2xl"
+                  bg="color-2"
+                  items="center"
+                  justify="center"
+                  gap="2-5"
+                  px="5">
+                  <ShieldIcon size={30} color="color-9" />
+                  <SizableText color="color-9" fontSize={12.5} text="center">
+                    请先勾选同意下方《用户协议》与《隐私政策》后再获取登录二维码
+                  </SizableText>
+                </YStack>
+              ) : (
+                <View position="relative">
+                  {qrState.url ? (
+                    <QrCodeView value={qrState.url} size={228} />
+                  ) : (
+                    <View
+                      w={228}
+                      h={228}
+                      rounded="2xl"
+                      bg="color-2"
+                      items="center"
+                      justify="center">
+                      <Spinner size="large" color="accent-background" />
+                    </View>
+                  )}
 
-                {qrState.phase === 'scanned' ||
-                qrState.phase === 'expired' ||
-                qrState.phase === 'error' ? (
-                  <YStack
-                    position="absolute"
-                    inset={0}
-                    rounded="2xl"
-                    bg="rgba(255, 255, 255, 0.94)"
-                    items="center"
-                    justify="center"
-                    gap="2-5">
-                    {qrState.phase === 'scanned' ? (
-                      <>
-                        <CheckIcon size={44} color="accent-background" />
-                        <YStack items="center" gap="1">
+                  {qrState.phase === 'scanned' ||
+                  qrState.phase === 'expired' ||
+                  qrState.phase === 'error' ? (
+                    <YStack
+                      position="absolute"
+                      inset={0}
+                      rounded="2xl"
+                      bg="rgba(255, 255, 255, 0.94)"
+                      items="center"
+                      justify="center"
+                      gap="2-5">
+                      {qrState.phase === 'scanned' ? (
+                        <>
+                          <CheckIcon size={44} color="accent-background" />
+                          <YStack items="center" gap="1">
+                            <SizableText color="#12131F" fontSize={14.5} fontWeight="700">
+                              {qrState.nickname ? `${qrState.nickname} 已扫码` : '已扫码'}
+                            </SizableText>
+                            <SizableText color="#6E7386" fontSize={12.5}>
+                              请在酷狗音乐 App 上确认登录
+                            </SizableText>
+                          </YStack>
+                        </>
+                      ) : (
+                        <>
                           <SizableText color="#12131F" fontSize={14.5} fontWeight="700">
-                            {qrState.nickname ? `${qrState.nickname} 已扫码` : '已扫码'}
+                            {qrState.phase === 'expired' ? '二维码已过期' : '二维码状态获取失败'}
                           </SizableText>
-                          <SizableText color="#6E7386" fontSize={12.5}>
-                            请在酷狗音乐 App 上确认登录
-                          </SizableText>
-                        </YStack>
-                      </>
-                    ) : (
-                      <>
-                        <SizableText color="#12131F" fontSize={14.5} fontWeight="700">
-                          {qrState.phase === 'expired' ? '二维码已过期' : '二维码状态获取失败'}
-                        </SizableText>
-                        <Button
-                          h={38}
-                          px="4"
-                          rounded="full"
-                          bg="accent-background"
-                          color="white"
-                          fontSize={13}
-                          fontWeight="700"
-                          icon={<RefreshCwIcon size={15} color="#FFFFFF" />}
-                          scale="press:0.97"
-                          onPress={refreshQr}>
-                          刷新二维码
-                        </Button>
-                      </>
-                    )}
-                  </YStack>
-                ) : null}
-              </View>
+                          <Button
+                            h={38}
+                            px="4"
+                            rounded="full"
+                            bg="accent-background"
+                            color="white"
+                            fontSize={13}
+                            fontWeight="700"
+                            icon={<RefreshCwIcon size={15} color="#FFFFFF" />}
+                            scale="press:0.97"
+                            onPress={refreshQr}>
+                            刷新二维码
+                          </Button>
+                        </>
+                      )}
+                    </YStack>
+                  ) : null}
+                </View>
+              )}
 
               <SizableText color="color-9" fontSize={12.5} text="center">
-                {qrTip}
+                {agreed ? qrTip : '勾选同意协议后将自动生成二维码'}
               </SizableText>
             </YStack>
           ) : null}

@@ -9,33 +9,7 @@ import { BackButton } from '@/components/sleek';
 import { showToast } from '@/components/ui/toast';
 import { usePalette } from '@/hooks/use-palette';
 import { ExternalLink as ExternalLinkIcon, Shield as ShieldIcon } from '@/icons';
-
-/**
- * 允许在应用内打开的域名前缀。
- * 这个容器会被自定义链接 moekoe://web?url= 唤起，若不设白名单，
- * 任何人都能构造一条链接在你的 App 里打开钓鱼页面。
- */
-const TRUSTED_HOST_SUFFIXES = ['.kugou.com', '.kgimg.com', '.qq.com', '.kugou.com.cn', '.qcloud.com'];
-
-function readHost(target: string): string {
-  const matched = /^https:\/\/([^/?#]+)/i.exec(target);
-  if (!matched) {
-    return '';
-  }
-
-  return matched[1].toLowerCase().split(':')[0];
-}
-
-function isTrustedUrl(target: string): boolean {
-  const host = readHost(target);
-  if (!host) {
-    return false;
-  }
-
-  return TRUSTED_HOST_SUFFIXES.some(
-    (suffix) => host === suffix.slice(1) || host.endsWith(suffix)
-  );
-}
+import { isTrustedUrl } from '@/lib/web-url';
 
 /** 应用内网页容器 */
 export default function WebScreen() {

@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, SizableText, View, XStack, YStack } from 'tamagui';
@@ -17,7 +17,14 @@ export default function CloudScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [storage, setStorage] = useState<CloudStorage | null>(null);
-  const [loggedIn] = useState(() => isLoggedIn());
+  const [loggedIn, setLoggedIn] = useState(() => isLoggedIn());
+
+  // 从登录页返回时重新读登录态，否则未登录页会一直停在原状态
+  useFocusEffect(
+    useCallback(() => {
+      setLoggedIn(isLoggedIn());
+    }, [])
+  );
 
   const loadPage = useCallback(async (page: number) => {
     const result = await fetchCloudTracks(page);
