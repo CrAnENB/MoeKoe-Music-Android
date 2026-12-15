@@ -112,7 +112,7 @@ export default function TermsScreen() {
               borderWidth={StyleSheet.hairlineWidth}
               borderColor={palette.border}
               transition="quickest"
-              pressStyle={{ opacity: 0.7, scale: 0.96 }}
+              opacity="press:0.7" scale="press:0.96" 
               onPress={() => router.back()}>
               <Ionicons name="chevron-back" size={20} color={palette.text} />
             </XStack>

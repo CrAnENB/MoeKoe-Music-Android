@@ -85,7 +85,7 @@ function PaneStatus({
           color={palette.accent}
           fontSize={14}
           fontWeight="600"
-          pressStyle={{ opacity: 0.6 }}
+          opacity="press:0.6" 
           onPress={onRetry}
           suppressHighlighting>
           重试
@@ -125,7 +125,7 @@ function CategoryChip({
       borderWidth={StyleSheet.hairlineWidth}
       borderColor={active ? palette.accent : palette.border}
       transition="quickest"
-      pressStyle={{ opacity: 0.7, scale: 0.97 }}
+      opacity="press:0.7" scale="press:0.97" 
       onPress={onPress}>
       <Text
         color={active ? palette.accent : palette.textSecondary}
@@ -370,7 +370,7 @@ function RankingPane({ bottomInset }: { bottomInset: number }) {
           paddingHorizontal={6}
           borderRadius={16}
           transition="quickest"
-          pressStyle={{ opacity: 0.7, backgroundColor: palette.cardAlt }}
+          opacity="press:0.7" backgroundColor={`press:${palette.cardAlt}`} 
           onPress={() =>
             router.push({
               pathname: '/rank/[id]',
@@ -474,7 +474,7 @@ function AlbumPane({ bottomInset }: { bottomInset: number }) {
           width={cardWidth}
           gap={7}
           transition="quickest"
-          pressStyle={{ opacity: 0.75, scale: 0.98 }}
+          opacity="press:0.75" scale="press:0.98" 
           onPress={() =>
             router.push({
               pathname: '/album/[id]',
@@ -607,7 +607,7 @@ function NewSongPane({ bottomInset }: { bottomInset: number }) {
             paddingHorizontal={6}
             paddingBottom={8}
             alignSelf="flex-start"
-            pressStyle={{ opacity: 0.6 }}
+            opacity="press:0.6" 
             onPress={() => playFrom(0)}>
             <Ionicons name="play-circle" size={17} color={palette.accent} />
             <Text color={palette.accent} fontSize={13.5} fontWeight="600">

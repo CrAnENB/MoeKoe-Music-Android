@@ -197,7 +197,7 @@ export function TrackCollectionScreen({
               borderWidth={StyleSheet.hairlineWidth}
               borderColor={palette.border}
               transition="quickest"
-              pressStyle={{ opacity: 0.6, scale: 0.94 }}
+              opacity="press:0.6" scale="press:0.94" 
               onPress={() => router.back()}>
               <Ionicons name="chevron-back" size={20} color={palette.text} />
             </XStack>
@@ -249,7 +249,7 @@ export function TrackCollectionScreen({
                 borderRadius={22}
                 backgroundColor={palette.accent}
                 transition="quickest"
-                pressStyle={{ opacity: 0.85, scale: 0.97 }}
+                opacity="press:0.85" scale="press:0.97" 
                 onPress={() => playFrom(0)}>
                 <Ionicons name="play" size={16} color={palette.onAccent} />
                 <Text color={palette.onAccent} fontSize={14.5} fontWeight="700">
@@ -274,7 +274,7 @@ export function TrackCollectionScreen({
                 color={palette.accent}
                 fontSize={14}
                 fontWeight="600"
-                pressStyle={{ opacity: 0.6 }}
+                opacity="press:0.6" 
                 onPress={() => void loadTracks(1)}
                 suppressHighlighting>
                 重试

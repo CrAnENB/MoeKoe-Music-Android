@@ -83,7 +83,7 @@ export default function MvScreen() {
           alignItems="center"
           justifyContent="center"
           backgroundColor="rgba(0,0,0,0.45)"
-          pressStyle={{ opacity: 0.6, scale: 0.94 }}
+          opacity="press:0.6" scale="press:0.94" 
           onPress={() => router.back()}>
           <Ionicons name="chevron-back" size={22} color="#FFFFFF" />
         </XStack>

@@ -11,7 +11,7 @@ import { hydrateSettings, useSettingsHydrated } from '@/features/settings/store'
 import { FirstLaunchNotice } from '@/components/ui/first-launch-notice';
 import { ToastHost } from '@/components/ui/toast';
 import { useEffectiveScheme, usePalette } from '@/hooks/use-palette';
-import { tamaguiConfig } from '../../tamagui.config';
+import { config as tamaguiConfig } from '../../tamagui.config';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 void hydrateSettings();

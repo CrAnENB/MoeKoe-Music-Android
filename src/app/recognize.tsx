@@ -334,7 +334,7 @@ export default function RecognizeScreen() {
             borderWidth={StyleSheet.hairlineWidth}
             borderColor={palette.border}
             transition="quickest"
-            pressStyle={{ opacity: 0.6, scale: 0.94 }}
+            opacity="press:0.6" scale="press:0.94" 
             onPress={() => router.back()}>
             <Ionicons name="chevron-back" size={20} color={palette.text} />
           </XStack>
@@ -421,7 +421,7 @@ export default function RecognizeScreen() {
                         gap={6}
                         backgroundColor={palette.accent}
                         transition="quickest"
-                        pressStyle={{ opacity: 0.85, scale: 0.97 }}
+                        opacity="press:0.85" scale="press:0.97" 
                         onPress={() => void playerActions.playTrackNow(match.track)}>
                         <Ionicons name="play" size={14} color={palette.onAccent} />
                         <Text color={palette.onAccent} fontSize={13.5} fontWeight="700">
@@ -436,7 +436,7 @@ export default function RecognizeScreen() {
                         justifyContent="center"
                         backgroundColor={palette.cardAlt}
                         transition="quickest"
-                        pressStyle={{ opacity: 0.7, scale: 0.94 }}
+                        opacity="press:0.7" scale="press:0.94" 
                         onPress={() => setActionTrack(match.track)}>
                         <Ionicons name="add" size={19} color={palette.text} />
                       </XStack>
@@ -448,7 +448,7 @@ export default function RecognizeScreen() {
                         justifyContent="center"
                         backgroundColor={palette.cardAlt}
                         transition="quickest"
-                        pressStyle={{ opacity: 0.7, scale: 0.94 }}
+                        opacity="press:0.7" scale="press:0.94" 
                         onPress={() => searchMatch(match.track)}>
                         <Ionicons name="search" size={16} color={palette.text} />
                       </XStack>
@@ -481,7 +481,7 @@ export default function RecognizeScreen() {
                 color={palette.accent}
                 fontSize={13.5}
                 fontWeight="700"
-                pressStyle={{ opacity: 0.6 }}
+                opacity="press:0.6" 
                 onPress={reset}
                 suppressHighlighting>
                 重新识别
@@ -528,7 +528,7 @@ export default function RecognizeScreen() {
                   justifyContent="center"
                   opacity={status === 'recognizing' ? 0.65 : 1}
                   transition="quickest"
-                  pressStyle={{ scale: 0.96 }}
+                  scale="press:0.96" 
                   onPress={status === 'recognizing' ? undefined : toggleRecording}>
                   <LinearGradient
                     colors={
@@ -555,7 +555,7 @@ export default function RecognizeScreen() {
                   color={palette.accent}
                   fontSize={14}
                   fontWeight="700"
-                  pressStyle={{ opacity: 0.6 }}
+                  opacity="press:0.6" 
                   onPress={() => void startRecording()}
                   suppressHighlighting>
                   重新识别

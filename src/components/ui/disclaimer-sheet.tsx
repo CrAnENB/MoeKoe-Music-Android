@@ -94,7 +94,7 @@ export function DisclaimerSheet({
                 justifyContent="center"
                 backgroundColor={palette.accent}
                 transition="quickest"
-                pressStyle={{ opacity: 0.78 }}
+                opacity="press:0.78" 
                 onPress={onClose}>
                 <Text color={palette.onAccent} fontSize={14.5} fontWeight="700">
                   {confirmLabel}

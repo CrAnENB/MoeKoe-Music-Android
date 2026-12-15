@@ -46,7 +46,7 @@ export const ArtistCard = memo(function ArtistCard({
       paddingVertical={10}
       borderRadius={16}
       transition="quickest"
-      pressStyle={{ opacity: 0.75, scale: 0.97 }}
+      opacity="press:0.75" scale="press:0.97" 
       onPress={onPress}>
       <Artwork uri={item.avatarUrl} size={width ? width - 20 : 84} circle />
       <YStack alignItems="center" gap={2} paddingHorizontal={4}>
@@ -77,7 +77,7 @@ export const AlbumCard = memo(function AlbumCard({
       {...cardFrame(width)}
       gap={7}
       transition="quickest"
-      pressStyle={{ opacity: 0.75, scale: 0.98 }}
+      opacity="press:0.75" scale="press:0.98" 
       onPress={onPress}>
       <Artwork uri={item.coverUrl} radius={16} />
       <YStack gap={2} paddingHorizontal={2}>
@@ -105,7 +105,7 @@ export const PlaylistCard = memo(function PlaylistCard({
       {...cardFrame(width)}
       gap={7}
       transition="quickest"
-      pressStyle={{ opacity: 0.75, scale: 0.98 }}
+      opacity="press:0.75" scale="press:0.98" 
       onPress={onPress}>
       <View>
         <Artwork uri={item.coverUrl} radius={16} />
@@ -148,7 +148,7 @@ export const MvCard = memo(function MvCard({ item, width, onPress }: CardProps<S
       {...cardFrame(width)}
       gap={7}
       transition="quickest"
-      pressStyle={{ opacity: 0.75, scale: 0.98 }}
+      opacity="press:0.75" scale="press:0.98" 
       onPress={onPress}>
       <View style={styles.mvCover}>
         {item.coverUrl ? (

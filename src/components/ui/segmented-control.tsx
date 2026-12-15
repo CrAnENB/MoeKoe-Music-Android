@@ -40,9 +40,8 @@ export function SegmentedControl<T extends string>({
             shadowOffset={{ width: 0, height: 3 }}
             shadowOpacity={active ? (isDark ? 0.4 : 0.1) : 0}
             shadowRadius={8}
-            elevation={active ? 3 : 0}
             transition="quick"
-            pressStyle={{ opacity: 0.7 }}
+            opacity="press:0.7" 
             onPress={() => onChange(option.value)}>
             <Text
               color={active ? palette.text : palette.textTertiary}

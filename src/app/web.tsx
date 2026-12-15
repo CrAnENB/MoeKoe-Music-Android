@@ -64,7 +64,7 @@ export default function WebScreen() {
           borderWidth={StyleSheet.hairlineWidth}
           borderColor={palette.border}
           transition="quickest"
-          pressStyle={{ opacity: 0.7, scale: 0.96 }}
+          opacity="press:0.7" scale="press:0.96" 
           onPress={() => router.back()}>
           <Ionicons name="chevron-back" size={20} color={palette.text} />
         </XStack>
@@ -87,7 +87,7 @@ export default function WebScreen() {
             alignItems="center"
             justifyContent="center"
             transition="quickest"
-            pressStyle={{ opacity: 0.65, scale: 0.96 }}
+            opacity="press:0.65" scale="press:0.96" 
             onPress={() => void Linking.openURL(currentUrl || rawUrl)}>
             <Ionicons name="open-outline" size={20} color={palette.text} />
           </XStack>
@@ -138,7 +138,7 @@ export default function WebScreen() {
               backgroundColor={palette.card}
               borderWidth={StyleSheet.hairlineWidth}
               borderColor={palette.border}
-              pressStyle={{ opacity: 0.7 }}
+              opacity="press:0.7" 
               onPress={() => void Linking.openURL(rawUrl)}>
               <Text color={palette.text} fontSize={13.5} fontWeight="600">
                 用系统浏览器打开

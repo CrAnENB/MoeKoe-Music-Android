@@ -43,7 +43,7 @@ export default function CloudScreen() {
             alignItems="center"
             justifyContent="center"
             borderRadius={20}
-            pressStyle={{ opacity: 0.6 }}
+            opacity="press:0.6" 
             onPress={() => router.back()}>
             <Ionicons name="chevron-back" size={24} color={palette.text} />
           </XStack>
@@ -68,7 +68,7 @@ export default function CloudScreen() {
             justifyContent="center"
             borderRadius={999}
             backgroundColor={palette.accentSoft}
-            pressStyle={{ opacity: 0.7 }}
+            opacity="press:0.7" 
             onPress={() => router.push('/login')}>
             <Text color={palette.accent} fontSize={14} fontWeight="700">
               去登录

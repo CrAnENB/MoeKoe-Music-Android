@@ -72,7 +72,7 @@ function PluginCard({ plugin }: { plugin: MarketPlugin }) {
               fontSize={15}
               fontWeight="700"
               numberOfLines={1}
-              pressStyle={{ opacity: 0.6 }}
+              opacity="press:0.6" 
               onPress={() => openUrl(sourceUrl)}>
               {plugin.name}
             </Text>
@@ -104,7 +104,7 @@ function PluginCard({ plugin }: { plugin: MarketPlugin }) {
         <Text
           color={palette.textTertiary}
           fontSize={11.5}
-          pressStyle={{ opacity: 0.6 }}
+          opacity="press:0.6" 
           onPress={() => openUrl(plugin.issueUrl)}>
           作者 {plugin.author}
         </Text>
@@ -142,7 +142,7 @@ function PluginCard({ plugin }: { plugin: MarketPlugin }) {
           borderRadius={9}
           backgroundColor={plugin.downloadUrl ? palette.accent : palette.cardAlt}
           transition="quickest"
-          pressStyle={{ opacity: 0.72, scale: 0.97 }}
+          opacity="press:0.72" scale="press:0.97" 
           onPress={() => {
             if (!plugin.downloadUrl) {
               showToast('该插件缺少下载地址');
@@ -214,7 +214,7 @@ export default function PluginsScreen() {
             borderWidth={StyleSheet.hairlineWidth}
             borderColor={palette.border}
             transition="quickest"
-            pressStyle={{ opacity: 0.6, scale: 0.94 }}
+            opacity="press:0.6" scale="press:0.94" 
             onPress={() => router.back()}>
             <Ionicons name="chevron-back" size={20} color={palette.text} />
           </XStack>
@@ -234,7 +234,7 @@ export default function PluginsScreen() {
             borderRadius={999}
             backgroundColor={palette.cardAlt}
             transition="quickest"
-            pressStyle={{ opacity: 0.6 }}
+            opacity="press:0.6" 
             onPress={() => openUrl(MARKET_REPO_URL)}>
             <Ionicons name="megaphone-outline" size={14} color={palette.textSecondary} />
             <Text color={palette.textSecondary} fontSize={12.5} fontWeight="600">
@@ -272,7 +272,7 @@ export default function PluginsScreen() {
               height={20}
               alignItems="center"
               justifyContent="center"
-              pressStyle={{ opacity: 0.6 }}
+              opacity="press:0.6" 
               onPress={() => {
                 setKeyword('');
                 setPage(1);
@@ -293,7 +293,7 @@ export default function PluginsScreen() {
           <Text
             color={palette.textTertiary}
             fontSize={11.5}
-            pressStyle={{ opacity: 0.6 }}
+            opacity="press:0.6" 
             onPress={() => openUrl(MARKET_HOME_URL)}>
             官网市场
           </Text>
@@ -335,8 +335,8 @@ export default function PluginsScreen() {
               backgroundColor={currentPage === 1 ? palette.cardAlt : palette.card}
               borderWidth={StyleSheet.hairlineWidth}
               borderColor={palette.border}
-              opacity={currentPage === 1 ? 0.5 : 1}
-              pressStyle={{ opacity: 0.65 }}
+              
+              opacity={`${currentPage === 1 ? 0.5 : 1} press:0.65`} 
               onPress={() => {
                 if (currentPage > 1) {
                   setPage(currentPage - 1);
@@ -356,8 +356,8 @@ export default function PluginsScreen() {
               backgroundColor={currentPage === totalPages ? palette.cardAlt : palette.card}
               borderWidth={StyleSheet.hairlineWidth}
               borderColor={palette.border}
-              opacity={currentPage === totalPages ? 0.5 : 1}
-              pressStyle={{ opacity: 0.65 }}
+              
+              opacity={`${currentPage === totalPages ? 0.5 : 1} press:0.65`} 
               onPress={() => {
                 if (currentPage < totalPages) {
                   setPage(currentPage + 1);

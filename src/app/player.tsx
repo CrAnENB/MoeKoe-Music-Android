@@ -82,8 +82,7 @@ function SpinningDisc({ coverUrl, playing, size }: { coverUrl: string | null; pl
       shadowColor="#000000"
       shadowOffset={{ width: 0, height: 10 }}
       shadowOpacity={isDark ? 0.32 : 0.12}
-      shadowRadius={20}
-      elevation={8}>
+      shadowRadius={20}>
       <Animated.View style={spinStyle}>
         <Artwork uri={coverUrl} size={size - 26} circle />
       </Animated.View>
@@ -101,7 +100,7 @@ function PlaybackProgress() {
   return (
     <YStack gap={7}>
       <Slider
-        size="$2"
+        size="2"
         value={[Math.min(shownPosition, Math.max(durationMs, 1))]}
         max={Math.max(durationMs, 1)}
         step={250}
@@ -123,17 +122,13 @@ function PlaybackProgress() {
         </Slider.Track>
         <Slider.Thumb
           index={0}
-          size={16}
+          width={16}
+          height={16}
           circular
-          backgroundColor={palette.accent}
           borderWidth={2.5}
+          scale="press:1.2"
+          backgroundColor={`${palette.accent} press:${palette.accentPressed} hover:${palette.accent}`}
           borderColor="#FFFFFF"
-          pressStyle={{
-            scale: 1.2,
-            backgroundColor: palette.accentPressed,
-            borderColor: '#FFFFFF',
-          }}
-          hoverStyle={{ backgroundColor: palette.accent, borderColor: '#FFFFFF' }}
           shadowColor="#000000"
           shadowOpacity={0.2}
           shadowRadius={5}
@@ -275,7 +270,7 @@ export default function PlayerScreen() {
           alignItems="center"
           borderRadius={999}
           backgroundColor={palette.accentSoft}
-          pressStyle={{ opacity: 0.7 }}
+          opacity="press:0.7" 
           onPress={() => router.back()}>
           <Text color={palette.accent} fontSize={14} fontWeight="600">
             返回
@@ -302,7 +297,7 @@ export default function PlayerScreen() {
             alignItems="center"
             justifyContent="center"
             transition="quickest"
-            pressStyle={{ opacity: 0.6, scale: 0.92 }}
+            opacity="press:0.6" scale="press:0.92" 
             onPress={() => router.dismiss()}>
             <Ionicons name="chevron-down" size={24} color={palette.textSecondary} />
           </XStack>
@@ -332,7 +327,7 @@ export default function PlayerScreen() {
             justifyContent="center"
             borderRadius={20}
             transition="quickest"
-            pressStyle={{ opacity: 0.6, scale: 0.94 }}
+            opacity="press:0.6" scale="press:0.94" 
             accessibilityLabel="定时关闭"
             onPress={() => setSleepOpen(true)}>
             <Text
@@ -349,7 +344,7 @@ export default function PlayerScreen() {
             justifyContent="center"
             borderRadius={20}
             transition="quickest"
-            pressStyle={{ opacity: 0.6, scale: 0.94 }}
+            opacity="press:0.6" scale="press:0.94" 
             accessibilityLabel="切换播放速度"
             onPress={handleRatePress}>
             <Text color={palette.textSecondary} fontSize={11.5} fontWeight="700">
@@ -364,7 +359,7 @@ export default function PlayerScreen() {
             justifyContent="center"
             borderRadius={20}
             transition="quickest"
-            pressStyle={{ opacity: 0.6, scale: 0.94 }}
+            opacity="press:0.6" scale="press:0.94" 
             accessibilityLabel="选择音质"
             onPress={() => setQualityOpen(true)}>
             <Text color={palette.textSecondary} fontSize={11.5} fontWeight="700">
@@ -449,9 +444,9 @@ export default function PlayerScreen() {
               height={40}
               alignItems="center"
               justifyContent="center"
-              opacity={likeBusy ? 0.5 : 1}
+              
               transition="quickest"
-              pressStyle={{ opacity: 0.55, scale: 0.88 }}
+              opacity={`${likeBusy ? 0.5 : 1} press:0.55`} scale="press:0.88" 
               onPress={handleToggleLike}>
               <Ionicons
                 name={liked ? 'heart' : 'heart-outline'}
@@ -465,7 +460,7 @@ export default function PlayerScreen() {
               alignItems="center"
               justifyContent="center"
               transition="quickest"
-              pressStyle={{ opacity: 0.55, scale: 0.88 }}
+              opacity="press:0.55" scale="press:0.88" 
               onPress={() => setActionsOpen(true)}>
               <MaterialCommunityIcons name="playlist-plus" size={24} color={palette.textSecondary} />
             </XStack>
@@ -475,7 +470,7 @@ export default function PlayerScreen() {
               alignItems="center"
               justifyContent="center"
               transition="quickest"
-              pressStyle={{ opacity: 0.55, scale: 0.88 }}
+              opacity="press:0.55" scale="press:0.88" 
               onPress={() => {
                 if (track) {
                   void shareTrack(track);
@@ -494,7 +489,7 @@ export default function PlayerScreen() {
               alignItems="center"
               justifyContent="center"
               transition="quickest"
-              pressStyle={{ opacity: 0.55, scale: 0.9 }}
+              opacity="press:0.55" scale="press:0.9" 
               onPress={() => playerActions.cycleMode()}>
               <MaterialCommunityIcons name={MODE_ICON[mode]} size={22} color={palette.textSecondary} />
             </XStack>
@@ -505,7 +500,7 @@ export default function PlayerScreen() {
               alignItems="center"
               justifyContent="center"
               transition="quickest"
-              pressStyle={{ opacity: 0.55, scale: 0.88 }}
+              opacity="press:0.55" scale="press:0.88" 
               onPress={() => playerActions.previous()}>
               <Ionicons name="play-skip-back" size={28} color={palette.text} />
             </XStack>
@@ -518,7 +513,7 @@ export default function PlayerScreen() {
               alignItems="center"
               justifyContent="center"
               transition="quickest"
-              pressStyle={{ scale: 0.94, opacity: 0.9 }}
+              scale="press:0.94" opacity="press:0.9" 
               onPress={() => playerActions.toggle()}>
               <LinearGradient
                 colors={[palette.gradientStart, palette.gradientEnd]}
@@ -544,7 +539,7 @@ export default function PlayerScreen() {
               alignItems="center"
               justifyContent="center"
               transition="quickest"
-              pressStyle={{ opacity: 0.55, scale: 0.88 }}
+              opacity="press:0.55" scale="press:0.88" 
               onPress={() => playerActions.next()}>
               <Ionicons name="play-skip-forward" size={28} color={palette.text} />
             </XStack>
@@ -555,7 +550,7 @@ export default function PlayerScreen() {
               alignItems="center"
               justifyContent="center"
               transition="quickest"
-              pressStyle={{ opacity: 0.55, scale: 0.9 }}
+              opacity="press:0.55" scale="press:0.9" 
               onPress={() => setQueueOpen(true)}>
               <MaterialCommunityIcons name="playlist-music" size={24} color={palette.textSecondary} />
             </XStack>

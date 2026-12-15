@@ -13,7 +13,7 @@ export function SectionHeader({ title, subtitle, actionLabel, onAction }: Sectio
   const palette = usePalette();
 
   return (
-    <XStack alignItems="flex-end" justifyContent="space-between" gap="$3">
+    <XStack alignItems="flex-end" justifyContent="space-between" gap="3">
       <YStack flex={1} gap={2}>
         <Text color={palette.text} fontSize={18} fontWeight="700" letterSpacing={0}>
           {title}
@@ -30,7 +30,7 @@ export function SectionHeader({ title, subtitle, actionLabel, onAction }: Sectio
           fontSize={13.5}
           fontWeight="600"
           paddingVertical={4}
-          pressStyle={{ opacity: 0.6 }}
+          opacity="press:0.6" 
           onPress={onAction}
           suppressHighlighting>
           {actionLabel}

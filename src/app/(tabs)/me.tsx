@@ -55,7 +55,7 @@ function PlaylistRow({
       paddingHorizontal={10}
       borderRadius={14}
       transition="quickest"
-      pressStyle={{ opacity: 0.65, backgroundColor: palette.cardAlt }}
+      opacity="press:0.65" backgroundColor={`press:${palette.cardAlt}`} 
       onPress={onPress}>
       <Artwork uri={item.coverUrl} size={46} radius={12} />
       <YStack flex={1} gap={2}>
@@ -98,7 +98,7 @@ function QuickEntryCard({
       borderWidth={StyleSheet.hairlineWidth}
       borderColor={palette.border}
       transition="quickest"
-      pressStyle={{ opacity: 0.75, scale: 0.98 }}
+      opacity="press:0.75" scale="press:0.98" 
       onPress={onPress}>
       <XStack
         width={42}
@@ -150,7 +150,7 @@ function CollapsibleSectionHeader({
       alignItems="center"
       gap={8}
       transition="quickest"
-      pressStyle={{ opacity: 0.65 }}
+      opacity="press:0.65" 
       onPress={onToggle}>
       <Text color={palette.text} fontSize={18} fontWeight="700" letterSpacing={0.2}>
         {title}
@@ -165,7 +165,7 @@ function CollapsibleSectionHeader({
           fontWeight="600"
           paddingVertical={4}
           paddingHorizontal={4}
-          pressStyle={{ opacity: 0.6 }}
+          opacity="press:0.6" 
           onPress={onAction}
           suppressHighlighting>
           {actionLabel}
@@ -480,9 +480,9 @@ export default function MeScreen() {
                   backgroundColor={palette.vipSoft}
                   borderWidth={StyleSheet.hairlineWidth}
                   borderColor={palette.vip}
-                  opacity={signingIn ? 0.6 : 1}
+                  
                   transition="quickest"
-                  pressStyle={{ opacity: 0.75, scale: 0.99 }}
+                  opacity={`${signingIn ? 0.6 : 1} press:0.75`} scale="press:0.99" 
                   onPress={() => void handleSignIn()}>
                   {signingIn ? (
                     <Spinner size="small" color={palette.vip} />
@@ -664,7 +664,7 @@ export default function MeScreen() {
                     alignItems="center"
                     justifyContent="center"
                     transition="quickest"
-                    pressStyle={{ scale: 0.97, opacity: 0.9 }}
+                    scale="press:0.97" opacity="press:0.9" 
                     onPress={() => router.push('/login')}>
                     <LinearGradient
                       colors={[palette.gradientStart, palette.gradientEnd]}
@@ -705,9 +705,8 @@ export default function MeScreen() {
         shadowOffset={{ width: 0, height: 4 }}
         shadowOpacity={0.12}
         shadowRadius={10}
-        elevation={4}
         transition="quickest"
-        pressStyle={{ opacity: 0.7, scale: 0.96 }}
+        opacity="press:0.7" scale="press:0.96" 
         onPress={() => router.push('/settings')}>
         <Ionicons name="settings-outline" size={19} color={palette.text} />
       </XStack>

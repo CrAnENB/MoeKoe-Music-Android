@@ -28,7 +28,7 @@ export const PlaylistCard = memo(function PlaylistCard({
       width={width}
       gap={8}
       transition="quickest"
-      pressStyle={{ opacity: 0.75, scale: 0.98 }}
+      opacity="press:0.75" scale="press:0.98" 
       onPress={onPress}>
       <View>
         <Artwork uri={coverUrl} radius={12} />

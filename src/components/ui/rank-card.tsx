@@ -32,7 +32,7 @@ export const RankCard = memo(function RankCard({
       borderWidth={1}
       borderColor={palette.border}
       borderRadius={22}
-      padding="$3"
+      padding="3"
       gap={10}>
       <XStack alignItems="center" gap={12}>
         <Artwork uri={coverUrl} size={46} radius={13} />
@@ -47,7 +47,7 @@ export const RankCard = memo(function RankCard({
           justifyContent="center"
           backgroundColor={palette.accentSoft}
           transition="quickest"
-          pressStyle={{ opacity: 0.6, scale: 0.92 }}
+          opacity="press:0.6" scale="press:0.92" 
           onPress={onPlayAll}>
           <Ionicons name="play" size={16} color={palette.accent} style={{ marginLeft: 2 }} />
         </XStack>
@@ -66,7 +66,7 @@ export const RankCard = memo(function RankCard({
               borderRadius={12}
               backgroundColor={active ? palette.accentSoft : 'transparent'}
               transition="quickest"
-              pressStyle={{ opacity: 0.6 }}
+              opacity="press:0.6" 
               onPress={() => onPressSong(index)}>
               <Text
                 width={18}

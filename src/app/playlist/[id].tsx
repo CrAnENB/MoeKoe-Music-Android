@@ -254,7 +254,7 @@ export default function PlaylistScreen() {
                 borderWidth={StyleSheet.hairlineWidth}
                 borderColor={palette.border}
                 transition="quickest"
-                pressStyle={{ opacity: 0.6, scale: 0.94 }}
+                opacity="press:0.6" scale="press:0.94" 
                 onPress={() => router.back()}>
                 <Ionicons name="chevron-back" size={20} color={palette.text} />
               </XStack>
@@ -269,7 +269,7 @@ export default function PlaylistScreen() {
                   borderWidth={StyleSheet.hairlineWidth}
                   borderColor={palette.border}
                   transition="quickest"
-                  pressStyle={{ opacity: 0.6, scale: 0.94 }}
+                  opacity="press:0.6" scale="press:0.94" 
                   accessibilityLabel="歌单更多操作"
                   onPress={() => setMenuOpen(true)}>
                   <Ionicons name="ellipsis-horizontal" size={19} color={palette.text} />
@@ -304,7 +304,7 @@ export default function PlaylistScreen() {
                 borderRadius={22}
                 backgroundColor={palette.accent}
                 transition="quickest"
-                pressStyle={{ opacity: 0.85, scale: 0.97 }}
+                opacity="press:0.85" scale="press:0.97" 
                 onPress={() => playFrom(0)}>
                 <Ionicons name="play" size={16} color={palette.onAccent} />
                 <Text color={palette.onAccent} fontSize={14.5} fontWeight="700">
@@ -329,7 +329,7 @@ export default function PlaylistScreen() {
                 color={palette.accent}
                 fontSize={14}
                 fontWeight="600"
-                pressStyle={{ opacity: 0.6 }}
+                opacity="press:0.6" 
                 onPress={() => void loadPage(1)}
                 suppressHighlighting>
                 重试
@@ -388,15 +388,15 @@ export default function PlaylistScreen() {
         <Sheet.Overlay
           transition="quick"
           backgroundColor="rgba(8, 8, 14, 0.42)"
-          enterStyle={{ opacity: 0 }}
-          exitStyle={{ opacity: 0 }}
+          opacity="enter:0 exit:0" 
+          
         />
         <Sheet.Handle backgroundColor={palette.cardAlt} width={40} alignSelf="center" />
-        <Sheet.Frame
+        <Sheet.Container
           backgroundColor={palette.card}
           borderTopLeftRadius={26}
           borderTopRightRadius={26}
-          paddingTop="$3"
+          paddingTop="3"
           paddingBottom={Math.max(insets.bottom, 16) + 6}>
           <YStack paddingHorizontal={16} gap={4}>
             <Text
@@ -415,7 +415,7 @@ export default function PlaylistScreen() {
                 borderRadius={14}
                 paddingHorizontal={12}
                 transition="quickest"
-                pressStyle={{ opacity: 0.6 }}
+                opacity="press:0.6" 
                 onPress={() => {
                   setMenuOpen(false);
                   setNameText(libraryPlaylist?.name ?? title);
@@ -437,7 +437,7 @@ export default function PlaylistScreen() {
                 borderRadius={14}
                 paddingHorizontal={12}
                 transition="quickest"
-                pressStyle={{ opacity: 0.6 }}
+                opacity="press:0.6" 
                 onPress={confirmDelete}>
                 <Ionicons name="trash-outline" size={19} color={palette.danger} />
                 <Text color={palette.danger} fontSize={15} fontWeight="500">
@@ -446,7 +446,7 @@ export default function PlaylistScreen() {
               </XStack>
             ) : null}
           </YStack>
-        </Sheet.Frame>
+        </Sheet.Container>
       </Sheet>
 
       <Modal
@@ -497,7 +497,7 @@ export default function PlaylistScreen() {
                 color={palette.textSecondary}
                 fontSize={14}
                 fontWeight="600"
-                pressStyle={{ opacity: 0.6 }}
+                opacity="press:0.6" 
                 onPress={() => setEditorOpen(false)}>
                 取消
               </Text>
@@ -505,7 +505,7 @@ export default function PlaylistScreen() {
                 color={savingInfo ? palette.textTertiary : palette.accent}
                 fontSize={14}
                 fontWeight="700"
-                pressStyle={{ opacity: 0.6 }}
+                opacity="press:0.6" 
                 onPress={() => void handleSaveInfo()}>
                 {savingInfo ? '保存中…' : '保存'}
               </Text>

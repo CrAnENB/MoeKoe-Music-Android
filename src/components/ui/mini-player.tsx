@@ -69,7 +69,7 @@ export function MiniPlayer() {
         borderColor={palette.border}
         backgroundColor={palette.barSurface}
         transition="quickest"
-        pressStyle={{ opacity: 0.85 }}
+        opacity="press:0.85" 
         onPress={openPlayer}>
         <Artwork uri={track.coverUrl} size={42} radius={9} />
 
@@ -90,7 +90,7 @@ export function MiniPlayer() {
           justifyContent="center"
           backgroundColor={palette.accentSoft}
           transition="quickest"
-          pressStyle={{ scale: 0.9, opacity: 0.7 }}
+          scale="press:0.9" opacity="press:0.7" 
           onPress={(event) => {
             event.stopPropagation();
             playerActions.toggle();
@@ -113,7 +113,7 @@ export function MiniPlayer() {
           alignItems="center"
           justifyContent="center"
           transition="quickest"
-          pressStyle={{ scale: 0.9, opacity: 0.6 }}
+          scale="press:0.9" opacity="press:0.6" 
           onPress={(event) => {
             event.stopPropagation();
             playerActions.next();

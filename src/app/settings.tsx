@@ -48,7 +48,7 @@ function AccentSwatch({
       alignItems="center"
       gap={6}
       transition="quickest"
-      pressStyle={{ opacity: 0.7 }}
+      opacity="press:0.7" 
       onPress={onPress}>
       <View
         width={44}
@@ -106,7 +106,7 @@ function SettingsRow({
       paddingHorizontal={14}
       gap={10}
       transition="quickest"
-      pressStyle={onPress ? { opacity: 0.65, backgroundColor: palette.cardAlt } : undefined}
+       
       onPress={onPress}>
       <Text
         flex={1}
@@ -240,7 +240,7 @@ export default function SettingsScreen() {
               borderWidth={StyleSheet.hairlineWidth}
               borderColor={palette.border}
               transition="quickest"
-              pressStyle={{ opacity: 0.7, scale: 0.96 }}
+              opacity="press:0.7" scale="press:0.96" 
               onPress={() => router.back()}>
               <Ionicons name="chevron-back" size={20} color={palette.text} />
             </XStack>

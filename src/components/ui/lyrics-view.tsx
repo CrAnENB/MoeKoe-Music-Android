@@ -108,7 +108,7 @@ export function LyricsView({ lines, status, onSeekLine, onRetry }: LyricsViewPro
         alignItems="center"
         justifyContent="center"
         gap={6}
-        pressStyle={{ opacity: 0.65 }}
+        opacity="press:0.65" 
         onPress={onRetry}>
         <Text color={palette.textSecondary} fontSize={16} fontWeight="600">
           歌词加载失败

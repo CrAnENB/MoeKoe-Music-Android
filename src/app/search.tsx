@@ -437,7 +437,7 @@ export default function SearchScreen() {
           <XStack
             alignItems="center"
             gap={2}
-            pressStyle={{ opacity: 0.6 }}
+            opacity="press:0.6" 
             onPress={() => changeTab(moreTab)}>
             <Text color={palette.textTertiary} fontSize={12.5}>
               查看更多{total ? `(${total})` : ''}
@@ -581,7 +581,7 @@ export default function SearchScreen() {
             borderWidth={StyleSheet.hairlineWidth}
             borderColor={palette.border}
             transition="quickest"
-            pressStyle={{ opacity: 0.6, scale: 0.94 }}
+            opacity="press:0.6" scale="press:0.94" 
             onPress={() => router.back()}>
             <Ionicons name="chevron-back" size={20} color={palette.text} />
           </XStack>
@@ -617,7 +617,7 @@ export default function SearchScreen() {
                 alignItems="center"
                 justifyContent="center"
                 backgroundColor={palette.cardAlt}
-                pressStyle={{ opacity: 0.6 }}
+                opacity="press:0.6" 
                 onPress={resetSearch}>
                 <Ionicons name="close" size={13} color={palette.textSecondary} />
               </XStack>
@@ -627,7 +627,7 @@ export default function SearchScreen() {
                 height={28}
                 alignItems="center"
                 justifyContent="center"
-                pressStyle={{ opacity: 0.6, scale: 0.92 }}
+                opacity="press:0.6" scale="press:0.92" 
                 onPress={() => router.push('/recognize')}>
                 <Ionicons name="mic-outline" size={19} color={palette.accent} />
               </XStack>
@@ -653,7 +653,7 @@ export default function SearchScreen() {
                   borderWidth={StyleSheet.hairlineWidth}
                   borderColor={active ? palette.accent : palette.border}
                   transition="quickest"
-                  pressStyle={{ opacity: 0.7, scale: 0.97 }}
+                  opacity="press:0.7" scale="press:0.97" 
                   onPress={() => changeTab(tab.value)}>
                   <Text
                     color={active ? '#FFFFFF' : palette.textSecondary}
@@ -678,7 +678,7 @@ export default function SearchScreen() {
                 paddingHorizontal={10}
                 borderRadius={12}
                 transition="quickest"
-                pressStyle={{ opacity: 0.6, backgroundColor: palette.cardAlt }}
+                opacity="press:0.6" backgroundColor={`press:${palette.cardAlt}`} 
                 onPress={() => void commitSearch(suggestion)}>
                 <Ionicons name="search-outline" size={15} color={palette.textTertiary} />
                 <Text flex={1} color={palette.text} fontSize={14.5} numberOfLines={1}>
@@ -703,7 +703,7 @@ export default function SearchScreen() {
                 color={palette.accent}
                 fontSize={14}
                 fontWeight="600"
-                pressStyle={{ opacity: 0.6 }}
+                opacity="press:0.6" 
                 onPress={() => void runSearch(results.keyword, results.tab)}
                 suppressHighlighting>
                 重试
@@ -730,7 +730,7 @@ export default function SearchScreen() {
                   paddingVertical={10}
                   borderRadius={999}
                   backgroundColor={palette.accent}
-                  pressStyle={{ opacity: 0.75, scale: 0.98 }}
+                  opacity="press:0.75" scale="press:0.98" 
                   onPress={() => router.push('/login')}>
                   <Ionicons name="log-in-outline" size={16} color="#FFFFFF" />
                   <Text color="#FFFFFF" fontSize={14} fontWeight="700">
@@ -771,7 +771,7 @@ export default function SearchScreen() {
                     <XStack
                       alignItems="center"
                       gap={5}
-                      pressStyle={{ opacity: 0.6 }}
+                      opacity="press:0.6" 
                       onPress={() => playSongsFrom(0)}>
                       <Ionicons name="play-circle" size={17} color={palette.accent} />
                       <Text color={palette.accent} fontSize={13.5} fontWeight="600">
@@ -808,7 +808,7 @@ export default function SearchScreen() {
                     paddingVertical={4}
                     paddingHorizontal={4}
                     transition="quickest"
-                    pressStyle={{ opacity: 0.6 }}
+                    opacity="press:0.6" 
                     onPress={handleClearHistory}>
                     <Ionicons name="trash-outline" size={14} color={palette.textTertiary} />
                     <Text color={palette.textTertiary} fontSize={12}>
@@ -830,7 +830,7 @@ export default function SearchScreen() {
                       borderWidth={StyleSheet.hairlineWidth}
                       borderColor={palette.border}
                       transition="quickest"
-                      pressStyle={{ opacity: 0.65, scale: 0.97 }}
+                      opacity="press:0.65" scale="press:0.97" 
                       onPress={() => void commitSearch(keyword)}>
                       <Text color={palette.text} fontSize={13.5} fontWeight="500">
                         {keyword}
@@ -841,7 +841,7 @@ export default function SearchScreen() {
                         alignItems="center"
                         justifyContent="center"
                         transition="quickest"
-                        pressStyle={{ opacity: 0.5 }}
+                        opacity="press:0.5" 
                         onPress={(event) => {
                           event.stopPropagation();
                           handleRemoveHistory(keyword);
@@ -874,7 +874,7 @@ export default function SearchScreen() {
                       borderWidth={StyleSheet.hairlineWidth}
                       borderColor={palette.border}
                       transition="quickest"
-                      pressStyle={{ opacity: 0.65, scale: 0.97 }}
+                      opacity="press:0.65" scale="press:0.97" 
                       onPress={() => void commitSearch(item.keyword)}>
                       <Text
                         color={index < 3 ? palette.accent : palette.textTertiary}

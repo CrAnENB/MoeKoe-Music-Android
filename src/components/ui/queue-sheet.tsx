@@ -52,21 +52,21 @@ export function QueueSheet({ open, onOpenChange }: QueueSheetProps) {
       <Sheet.Overlay
         transition="quick"
         backgroundColor="rgba(8, 8, 14, 0.42)"
-        enterStyle={{ opacity: 0 }}
-        exitStyle={{ opacity: 0 }}
+        opacity="enter:0 exit:0" 
+        
       />
       <Sheet.Handle backgroundColor={palette.cardAlt} width={40} alignSelf="center" />
-      <Sheet.Frame
+      <Sheet.Container
         backgroundColor={palette.card}
         borderTopLeftRadius={26}
         borderTopRightRadius={26}
-        paddingTop="$3"
+        paddingTop="3"
         paddingBottom={frameBottomPadding}>
         <XStack
           alignItems="center"
           justifyContent="space-between"
-          paddingHorizontal="$4"
-          paddingBottom="$3">
+          paddingHorizontal="4"
+          paddingBottom="3">
           <YStack gap={2}>
             <Text color={palette.text} fontSize={17} fontWeight="700">
               播放队列
@@ -83,7 +83,7 @@ export function QueueSheet({ open, onOpenChange }: QueueSheetProps) {
             borderRadius={999}
             backgroundColor={palette.cardAlt}
             transition="quickest"
-            pressStyle={{ opacity: 0.6 }}
+            opacity="press:0.6" 
             onPress={() => {
               playerActions.clearQueue();
               onOpenChange(false);
@@ -127,7 +127,7 @@ export function QueueSheet({ open, onOpenChange }: QueueSheetProps) {
                 borderRadius={14}
                 backgroundColor={active ? palette.accentSoft : 'transparent'}
                 transition="quickest"
-                pressStyle={{ opacity: 0.65 }}
+                opacity="press:0.65" 
                 onPress={() => void playerActions.jumpTo(itemIndex)}>
                 <XStack width={34} flexShrink={0} justifyContent="center">
                   {active ? (
@@ -164,7 +164,7 @@ export function QueueSheet({ open, onOpenChange }: QueueSheetProps) {
                       alignItems="center"
                       justifyContent="center"
                       transition="quickest"
-                      pressStyle={{ opacity: 0.5, scale: 0.9 }}
+                      opacity="press:0.5" scale="press:0.9" 
                       accessibilityLabel="上移"
                       onPress={(event) => {
                         event.stopPropagation();
@@ -182,7 +182,7 @@ export function QueueSheet({ open, onOpenChange }: QueueSheetProps) {
                       alignItems="center"
                       justifyContent="center"
                       transition="quickest"
-                      pressStyle={{ opacity: 0.5, scale: 0.9 }}
+                      opacity="press:0.5" scale="press:0.9" 
                       accessibilityLabel="下移"
                       onPress={(event) => {
                         event.stopPropagation();
@@ -204,7 +204,7 @@ export function QueueSheet({ open, onOpenChange }: QueueSheetProps) {
                   alignItems="center"
                   justifyContent="center"
                   transition="quickest"
-                  pressStyle={{ opacity: 0.5, scale: 0.9 }}
+                  opacity="press:0.5" scale="press:0.9" 
                   onPress={(event) => {
                     event.stopPropagation();
                     playerActions.removeAt(itemIndex);
@@ -215,7 +215,7 @@ export function QueueSheet({ open, onOpenChange }: QueueSheetProps) {
             );
           }}
         />
-      </Sheet.Frame>
+      </Sheet.Container>
     </Sheet>
   );
 }

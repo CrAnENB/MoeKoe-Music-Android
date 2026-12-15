@@ -47,17 +47,17 @@ export function SleepTimerSheet({
       <Sheet.Overlay
         transition="quick"
         backgroundColor="rgba(8, 8, 14, 0.42)"
-        enterStyle={{ opacity: 0 }}
-        exitStyle={{ opacity: 0 }}
+        opacity="enter:0 exit:0" 
+        
       />
       <Sheet.Handle backgroundColor={palette.cardAlt} width={40} alignSelf="center" />
-      <Sheet.Frame
+      <Sheet.Container
         backgroundColor={palette.card}
         borderTopLeftRadius={26}
         borderTopRightRadius={26}
-        paddingTop="$3"
+        paddingTop="3"
         paddingBottom={frameBottomPadding}>
-        <YStack gap={2} paddingHorizontal="$4" paddingBottom="$3">
+        <YStack gap={2} paddingHorizontal="4" paddingBottom="3">
           <Text color={palette.text} fontSize={17} fontWeight="700">
             定时关闭
           </Text>
@@ -76,7 +76,7 @@ export function SleepTimerSheet({
               paddingHorizontal={12}
               borderRadius={14}
               transition="quickest"
-              pressStyle={{ opacity: 0.65 }}
+              opacity="press:0.65" 
               onPress={() => {
                 onSelect(minutes);
                 onOpenChange(false);
@@ -95,7 +95,7 @@ export function SleepTimerSheet({
               paddingHorizontal={12}
               borderRadius={14}
               transition="quickest"
-              pressStyle={{ opacity: 0.65 }}
+              opacity="press:0.65" 
               onPress={() => {
                 onSelect(null);
                 onOpenChange(false);
@@ -106,7 +106,7 @@ export function SleepTimerSheet({
             </XStack>
           ) : null}
         </YStack>
-      </Sheet.Frame>
+      </Sheet.Container>
     </Sheet>
   );
 }

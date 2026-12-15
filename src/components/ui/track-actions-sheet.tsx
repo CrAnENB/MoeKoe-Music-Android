@@ -43,9 +43,9 @@ function ActionRow({
       paddingVertical={13}
       paddingHorizontal={14}
       borderRadius={14}
-      opacity={busy ? 0.55 : 1}
+      
       transition="quickest"
-      pressStyle={{ opacity: 0.6, backgroundColor: palette.cardAlt }}
+      opacity={`${busy ? 0.55 : 1} press:0.6`} backgroundColor={`press:${palette.cardAlt}`} 
       onPress={busy ? undefined : onPress}>
       <XStack width={26} alignItems="center" justifyContent="center">
         {busy ? <Spinner size="small" color={palette.accent} /> : icon}
@@ -118,16 +118,16 @@ export function CreatePlaylistSheet({
         <Sheet.Overlay
           transition="quick"
           backgroundColor="rgba(8, 8, 14, 0.42)"
-          enterStyle={{ opacity: 0 }}
-          exitStyle={{ opacity: 0 }}
+          opacity="enter:0 exit:0" 
+          
         />
         <Sheet.Handle backgroundColor={palette.cardAlt} width={40} alignSelf="center" />
-        <Sheet.Frame
+        <Sheet.Container
           backgroundColor={palette.card}
           borderTopLeftRadius={26}
           borderTopRightRadius={26}
-          paddingTop="$3"
-          paddingHorizontal="$4"
+          paddingTop="3"
+          paddingHorizontal="4"
           paddingBottom={Math.max(insets.bottom, 16) + 8}>
           <YStack gap={16}>
             <Text color={palette.text} fontSize={17} fontWeight="700">
@@ -160,7 +160,7 @@ export function CreatePlaylistSheet({
                 borderRadius={22}
                 backgroundColor={palette.cardAlt}
                 transition="quickest"
-                pressStyle={{ opacity: 0.7 }}
+                opacity="press:0.7" 
                 onPress={() => onOpenChange(false)}>
                 <Text color={palette.textSecondary} fontSize={14.5} fontWeight="600">
                   取消
@@ -174,9 +174,9 @@ export function CreatePlaylistSheet({
                 gap={8}
                 borderRadius={22}
                 backgroundColor={palette.accent}
-                opacity={name.trim() && !busy ? 1 : 0.5}
+                
                 transition="quickest"
-                pressStyle={{ opacity: 0.85 }}
+                opacity={`${name.trim() && !busy ? 1 : 0.5} press:0.85`} 
                 onPress={() => void handleCreate()}>
                 {busy ? <Spinner size="small" color={palette.onAccent} /> : null}
                 <Text color={palette.onAccent} fontSize={14.5} fontWeight="700">
@@ -185,7 +185,7 @@ export function CreatePlaylistSheet({
               </XStack>
             </XStack>
           </YStack>
-        </Sheet.Frame>
+        </Sheet.Container>
       </Sheet>
     </Modal>
   );
@@ -302,18 +302,18 @@ export function TrackActionsSheet({
           <Sheet.Overlay
             transition="quick"
             backgroundColor="rgba(8, 8, 14, 0.42)"
-            enterStyle={{ opacity: 0 }}
-            exitStyle={{ opacity: 0 }}
+            opacity="enter:0 exit:0" 
+            
           />
           <Sheet.Handle backgroundColor={palette.cardAlt} width={40} alignSelf="center" />
-          <Sheet.Frame
+          <Sheet.Container
             backgroundColor={palette.card}
             borderTopLeftRadius={26}
             borderTopRightRadius={26}
-            paddingTop="$3"
+            paddingTop="3"
             paddingBottom={Math.max(insets.bottom, 16) + 6}>
             {track ? (
-              <YStack paddingHorizontal="$3">
+              <YStack paddingHorizontal="3">
               <XStack
                 alignItems="center"
                 gap={12}
@@ -335,7 +335,7 @@ export function TrackActionsSheet({
                     color={palette.accent}
                     fontSize={13}
                     fontWeight="600"
-                    pressStyle={{ opacity: 0.6 }}
+                    opacity="press:0.6" 
                     onPress={() => setView('actions')}
                     suppressHighlighting>
                     返回
@@ -415,9 +415,9 @@ export function TrackActionsSheet({
                           paddingVertical={9}
                           paddingHorizontal={14}
                           borderRadius={14}
-                          opacity={busyKey === `add-${playlist.listid}` ? 0.55 : 1}
+                          
                           transition="quickest"
-                          pressStyle={{ opacity: 0.6, backgroundColor: palette.cardAlt }}
+                          opacity={`${busyKey === `add-${playlist.listid}` ? 0.55 : 1} press:0.6`} backgroundColor={`press:${palette.cardAlt}`} 
                           onPress={() => handleAddTo(playlist, track)}>
                           <Artwork uri={playlist.coverUrl} size={40} radius={10} />
                           <YStack flex={1} gap={2}>
@@ -447,7 +447,7 @@ export function TrackActionsSheet({
               )}
               </YStack>
             ) : null}
-          </Sheet.Frame>
+          </Sheet.Container>
         </Sheet>
       </Modal>
 

@@ -29,17 +29,17 @@ export function QualitySheet({ open, onOpenChange, value, onSelect }: QualityShe
       <Sheet.Overlay
         transition="quick"
         backgroundColor="rgba(8, 8, 14, 0.42)"
-        enterStyle={{ opacity: 0 }}
-        exitStyle={{ opacity: 0 }}
+        opacity="enter:0 exit:0" 
+        
       />
       <Sheet.Handle backgroundColor={palette.cardAlt} width={40} alignSelf="center" />
-      <Sheet.Frame
+      <Sheet.Container
         backgroundColor={palette.card}
         borderTopLeftRadius={26}
         borderTopRightRadius={26}
-        paddingTop="$3"
+        paddingTop="3"
         paddingBottom={frameBottomPadding}>
-        <YStack gap={2} paddingHorizontal="$4" paddingBottom="$3">
+        <YStack gap={2} paddingHorizontal="4" paddingBottom="3">
           <Text color={palette.text} fontSize={17} fontWeight="700">
             音质选择
           </Text>
@@ -61,7 +61,7 @@ export function QualitySheet({ open, onOpenChange, value, onSelect }: QualityShe
                 borderRadius={14}
                 backgroundColor={active ? palette.accentSoft : 'transparent'}
                 transition="quickest"
-                pressStyle={{ opacity: 0.65 }}
+                opacity="press:0.65" 
                 onPress={() => onSelect(option.value)}>
                 <Text
                   flex={1}
@@ -78,7 +78,7 @@ export function QualitySheet({ open, onOpenChange, value, onSelect }: QualityShe
             );
           })}
         </YStack>
-      </Sheet.Frame>
+      </Sheet.Container>
     </Sheet>
   );
 }

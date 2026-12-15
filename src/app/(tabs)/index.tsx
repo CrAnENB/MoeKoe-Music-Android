@@ -62,7 +62,7 @@ function HomeSongCard({
       borderWidth={StyleSheet.hairlineWidth}
       borderColor={active ? palette.accentBorder : palette.border}
       transition="quickest"
-      pressStyle={{ opacity: 0.75, scale: 0.98 }}
+      opacity="press:0.75" scale="press:0.98" 
       onPress={onPress}>
       <View>
         <Artwork uri={song.coverUrl} radius={9} />
@@ -76,7 +76,7 @@ function HomeSongCard({
           alignItems="center"
           justifyContent="center"
           backgroundColor="rgba(12, 12, 18, 0.54)"
-          pressStyle={{ opacity: 0.65, scale: 0.92 }}
+          opacity="press:0.65" scale="press:0.92" 
           onPress={(event) => {
             event.stopPropagation();
             onMore();
@@ -222,7 +222,7 @@ export default function HomeScreen() {
           borderRadius={999}
           backgroundColor={palette.accent}
           transition="quickest"
-          pressStyle={{ opacity: 0.8, scale: 0.97 }}
+          opacity="press:0.8" scale="press:0.97" 
           onPress={() => void refreshHome('initial')}>
           <Text color={palette.onAccent} fontSize={14.5} fontWeight="700">
             重新加载
@@ -266,7 +266,7 @@ export default function HomeScreen() {
           borderWidth={StyleSheet.hairlineWidth}
           borderColor={palette.border}
           transition="quickest"
-          pressStyle={{ opacity: 0.7, scale: 0.99 }}
+          opacity="press:0.7" scale="press:0.99" 
           onPress={() => router.push('/search')}>
           <Ionicons name="search" size={17} color={palette.textTertiary} />
           <Text flex={1} color={palette.textTertiary} fontSize={14}>
@@ -277,7 +277,7 @@ export default function HomeScreen() {
             height={30}
             alignItems="center"
             justifyContent="center"
-            pressStyle={{ opacity: 0.6, scale: 0.92 }}
+            opacity="press:0.6" scale="press:0.92" 
             onPress={() => router.push('/recognize')}>
             <Ionicons name="mic-outline" size={19} color={palette.accent} />
           </XStack>

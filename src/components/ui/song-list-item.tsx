@@ -28,13 +28,13 @@ export const SongListItem = memo(function SongListItem({
   return (
     <XStack
       alignItems="center"
-      gap="$3"
-      paddingHorizontal="$3"
+      gap="3"
+      paddingHorizontal="3"
       paddingVertical={10}
       borderRadius={12}
       backgroundColor={active ? palette.accentSoft : 'transparent'}
       transition="quickest"
-      pressStyle={{ opacity: 0.65, scale: 0.985 }}
+      opacity="press:0.65" scale="press:0.985" 
       onPress={onPress}
       onLongPress={onMore}>
       {typeof rank === 'number' ? (
@@ -111,7 +111,7 @@ export const SongListItem = memo(function SongListItem({
           alignItems="center"
           justifyContent="center"
           transition="quickest"
-          pressStyle={{ opacity: 0.5, scale: 0.9 }}
+          opacity="press:0.5" scale="press:0.9" 
           onPress={(event) => {
             event.stopPropagation();
             onMore();

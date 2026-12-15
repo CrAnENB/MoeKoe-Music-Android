@@ -266,9 +266,9 @@ function GradientButton({
       overflow="hidden"
       alignItems="center"
       justifyContent="center"
-      opacity={disabled && !busy ? 0.55 : 1}
+      
       transition="quickest"
-      pressStyle={{ scale: 0.98, opacity: 0.85 }}
+      scale="press:0.98" opacity={`${disabled && !busy ? 0.55 : 1} press:0.85`} 
       onPress={() => {
         if (!disabled && !busy) {
           onPress();
@@ -374,9 +374,9 @@ function TencentCaptchaModal({
             alignItems="center"
             justifyContent="center"
             backgroundColor={palette.cardAlt}
-            opacity={busy ? 0.55 : 1}
+            
             transition="quickest"
-            pressStyle={{ opacity: 0.6, scale: 0.92 }}
+            opacity={`${busy ? 0.55 : 1} press:0.6`} scale="press:0.92" 
             onPress={() => {
               if (!busy) {
                 onClose();
@@ -424,7 +424,7 @@ function TencentCaptchaModal({
                 borderRadius={16}
                 backgroundColor={palette.cardAlt}
                 transition="quickest"
-                pressStyle={{ opacity: 0.6 }}
+                opacity="press:0.6" 
                 onPress={onClose}>
                 <Text color={palette.textSecondary} fontSize={13.5} fontWeight="600">
                   返回重新登录
@@ -945,7 +945,7 @@ export default function LoginScreen() {
               justifyContent="center"
               backgroundColor={palette.cardAlt}
               transition="quickest"
-              pressStyle={{ opacity: 0.6, scale: 0.92 }}
+              opacity="press:0.6" scale="press:0.92" 
               onPress={() => router.back()}>
               <Ionicons name="close" size={19} color={palette.textSecondary} />
             </XStack>
@@ -980,7 +980,7 @@ export default function LoginScreen() {
                   justifyContent="center"
                   backgroundColor={active ? palette.card : 'transparent'}
                   transition="quickest"
-                  pressStyle={{ opacity: 0.7 }}
+                  opacity="press:0.7" 
                   onPress={() => switchMode(item.key)}>
                   <Text
                     color={active ? palette.accent : palette.textSecondary}
@@ -1052,9 +1052,9 @@ export default function LoginScreen() {
                   alignItems="center"
                   justifyContent="center"
                   backgroundColor={palette.accentSoft}
-                  opacity={countdown > 0 || sendingCode || loggingIn ? 0.55 : 1}
+                  
                   transition="quickest"
-                  pressStyle={{ opacity: 0.5, scale: 0.97 }}
+                  opacity={`${countdown > 0 || sendingCode || loggingIn ? 0.55 : 1} press:0.5`} scale="press:0.97" 
                   onPress={() => {
                     if (countdown <= 0 && !sendingCode && !loggingIn) {
                       void handleSendCode();
@@ -1097,9 +1097,9 @@ export default function LoginScreen() {
                     backgroundColor={palette.card}
                     borderWidth={1}
                     borderColor={palette.border}
-                    opacity={loggingIn && !busy ? 0.55 : 1}
+                    
                     transition="quickest"
-                    pressStyle={{ opacity: 0.7, scale: 0.99 }}
+                    opacity={`${loggingIn && !busy ? 0.55 : 1} press:0.7`} scale="press:0.99" 
                     onPress={() => {
                       if (!loggingIn) {
                         void handleSmsLogin(option.userid);
@@ -1144,7 +1144,7 @@ export default function LoginScreen() {
                 backgroundColor={palette.cardAlt}
                 marginTop={4}
                 transition="quickest"
-                pressStyle={{ opacity: 0.6 }}
+                opacity="press:0.6" 
                 onPress={() => {
                   if (!loggingIn) {
                     setAccountOptions(null);
@@ -1199,7 +1199,7 @@ export default function LoginScreen() {
                 <XStack
                   padding={6}
                   transition="quickest"
-                  pressStyle={{ opacity: 0.5 }}
+                  opacity="press:0.5" 
                   onPress={() => setShowPassword((value) => !value)}>
                   <Ionicons
                     name={showPassword ? 'eye-off-outline' : 'eye-outline'}
@@ -1272,7 +1272,7 @@ export default function LoginScreen() {
                   borderRadius={16}
                   backgroundColor={palette.cardAlt}
                   transition="quickest"
-                  pressStyle={{ opacity: 0.6 }}
+                  opacity="press:0.6" 
                   onPress={() => {
                     if (!verifying && !passwordLoggingIn) {
                       setSsa(null);
@@ -1348,7 +1348,7 @@ export default function LoginScreen() {
                           gap={6}
                           backgroundColor={palette.accent}
                           transition="quickest"
-                          pressStyle={{ opacity: 0.8, scale: 0.97 }}
+                          opacity="press:0.8" scale="press:0.97" 
                           onPress={refreshQr}>
                           <Ionicons name="refresh" size={15} color="#FFFFFF" />
                           <Text color="#FFFFFF" fontSize={13} fontWeight="700">
@@ -1384,7 +1384,7 @@ export default function LoginScreen() {
               backgroundColor={agreed ? palette.accent : 'transparent'}
               borderColor={agreed ? palette.accent : palette.border}
               transition="quickest"
-              pressStyle={{ opacity: 0.7 }}
+              opacity="press:0.7" 
               accessibilityRole="checkbox"
               accessibilityState={{ checked: agreed }}
               accessibilityLabel="同意用户协议与隐私政策"
@@ -1398,7 +1398,7 @@ export default function LoginScreen() {
               color={palette.accent}
               fontSize={12}
               fontWeight="600"
-              pressStyle={{ opacity: 0.6 }}
+              opacity="press:0.6" 
               suppressHighlighting
               onPress={() => router.push('/terms?type=user')}>
               《用户协议》
@@ -1410,7 +1410,7 @@ export default function LoginScreen() {
               color={palette.accent}
               fontSize={12}
               fontWeight="600"
-              pressStyle={{ opacity: 0.6 }}
+              opacity="press:0.6" 
               suppressHighlighting
               onPress={() => router.push('/terms?type=privacy')}>
               《隐私政策》

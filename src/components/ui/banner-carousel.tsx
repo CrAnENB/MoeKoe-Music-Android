@@ -144,7 +144,7 @@ export function BannerCarousel({
             overflow="hidden"
             backgroundColor={palette.cardAlt}
             transition="quickest"
-            pressStyle={navigable ? { opacity: 0.85, scale: 0.99 } : undefined}
+             
             onPress={navigable ? () => onPressBanner(banner) : undefined}>
             <Image
               source={banner.imageUrl ?? undefined}
