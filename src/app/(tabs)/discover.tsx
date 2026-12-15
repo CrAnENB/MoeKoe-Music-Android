@@ -1,16 +1,10 @@
-import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
 import { startTransition, useEffect, useRef, useState } from 'react';
-import { FlatList, ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
+import { FlatList, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Spinner, Text, View, XStack, YStack } from 'tamagui';
+import { Button, H1, ScrollView, SizableText, Spinner, View, XStack, YStack } from 'tamagui';
 
-import { Artwork } from '@/components/ui/artwork';
-import { PlaylistCard } from '@/components/ui/playlist-card';
-import { SegmentedControl } from '@/components/ui/segmented-control';
-import { SongListItem } from '@/components/ui/song-list-item';
+import { MediaCard, MediaListItem } from '@/components/sleek';
 import { TrackActionsSheet } from '@/components/ui/track-actions-sheet';
-import { MaxContentWidth, type AppPalette } from '@/constants/theme';
 import {
   fetchCategoryPlaylists,
   fetchNewAlbums,
@@ -24,10 +18,8 @@ import {
   type RankGroup,
 } from '@/features/discover/discover-api';
 import { playCollection } from '@/features/player/play-collection';
-import { usePlayer } from '@/features/player/store';
 import type { PlayerTrack } from '@/features/player/types';
-import { useDockContentInset } from '@/hooks/use-dock-inset';
-import { usePalette } from '@/hooks/use-palette';
+import { Play as PlayIcon } from '@/icons';
 
 const DISCOVER_TABS = [
   { value: 'playlist', label: '歌单' },
@@ -46,21 +38,21 @@ const ALBUM_REGIONS: { value: AlbumRegion | 'all'; label: string }[] = [
   { value: 'kor', label: '韩国' },
 ];
 
-function useGridMetrics() {
+const CARD_WIDTH = 142;
+const CARD_GAP = 12;
+
+function useGridColumns() {
   const { width } = useWindowDimensions();
-  const contentWidth = Math.min(width, MaxContentWidth) - 32;
-  const cardWidth = Math.floor((contentWidth - 24) / 3);
-  return { cardWidth };
+  const contentWidth = Math.min(width, 720) - 24;
+  return Math.max(2, Math.min(4, Math.floor((contentWidth + CARD_GAP) / (CARD_WIDTH + CARD_GAP))));
 }
 
 function PaneStatus({
-  palette,
   loading,
   error,
   emptyText,
   onRetry,
 }: {
-  palette: AppPalette;
   loading: boolean;
   error: string;
   emptyText: string;
@@ -68,81 +60,92 @@ function PaneStatus({
 }) {
   if (loading) {
     return (
-      <YStack alignItems="center" paddingVertical={70}>
-        <Spinner size="large" color={palette.accent} />
+      <YStack items="center" py="10">
+        <Spinner size="large" color="accent-background" />
       </YStack>
     );
   }
 
   if (error) {
     return (
-      <YStack alignItems="center" paddingVertical={60} gap={12} paddingHorizontal={28}>
-        <Ionicons name="cloud-offline-outline" size={36} color={palette.textTertiary} />
-        <Text color={palette.textTertiary} fontSize={13} textAlign="center">
+      <YStack items="center" py="10" gap="3" px="5">
+        <SizableText color="color-9" fontSize={13} text="center">
           {error}
-        </Text>
-        <Text
-          color={palette.accent}
-          fontSize={14}
+        </SizableText>
+        <Button
+          size="sm"
+          rounded="full"
+          px="4"
+          bg="color-3"
+          color="accent-background"
           fontWeight="600"
-          opacity="press:0.6" 
-          onPress={onRetry}
-          suppressHighlighting>
+          scale="press:0.96"
+          onPress={onRetry}>
           重试
-        </Text>
+        </Button>
       </YStack>
     );
   }
 
   return (
-    <YStack alignItems="center" paddingVertical={60} gap={8}>
-      <Ionicons name="musical-note" size={34} color={palette.textTertiary} />
-      <Text color={palette.textTertiary} fontSize={13}>
+    <YStack items="center" py="10">
+      <SizableText color="color-9" fontSize={13}>
         {emptyText}
-      </Text>
+      </SizableText>
     </YStack>
   );
 }
 
-function CategoryChip({
+function Chip({
   label,
   active,
-  palette,
   onPress,
 }: {
   label: string;
   active: boolean;
-  palette: AppPalette;
   onPress: () => void;
 }) {
   return (
-    <XStack
-      paddingHorizontal={13}
-      height={32}
-      alignItems="center"
-      borderRadius={999}
-      backgroundColor={active ? palette.accentSoft : palette.card}
-      borderWidth={StyleSheet.hairlineWidth}
-      borderColor={active ? palette.accent : palette.border}
-      transition="quickest"
-      opacity="press:0.7" scale="press:0.97" 
+    <Button
+      size="sm"
+      rounded="full"
+      h={32}
+      px="3"
+      bg={active ? 'accent-background' : 'color-3'}
+      borderColor={active ? 'accent-background' : 'border-color'}
+      borderWidth={1}
+      scale="press:0.97"
       onPress={onPress}>
-      <Text
-        color={active ? palette.accent : palette.textSecondary}
-        fontSize={12.5}
-        fontWeight={active ? '700' : '500'}>
+      <SizableText size="1" fontWeight={active ? '700' : '500'} color={active ? 'white' : 'color-9'}>
         {label}
-      </Text>
-    </XStack>
+      </SizableText>
+    </Button>
+  );
+}
+
+function PlayAllButton({ onPress }: { onPress: () => void }) {
+  return (
+    <Button
+      size="sm"
+      color="accent-background"
+      fontSize={13}
+      fontWeight="600"
+      opacity="hover:0.85 press:0.75"
+      scale="press:0.96"
+      variant="quiet"
+      px="2"
+      h={28}
+      icon={<PlayIcon size={13} color="accent-background" fill="accent-background" />}
+      onPress={onPress}>
+      播放全部
+    </Button>
   );
 }
 
 /* ---------------- 歌单 ---------------- */
 
-function PlaylistPane({ bottomInset }: { bottomInset: number }) {
-  const palette = usePalette();
-  const router = useRouter();
-  const { cardWidth } = useGridMetrics();
+function PlaylistPane() {
+  const columns = useGridColumns();
   const requestIdRef = useRef(0);
 
   const [categories, setCategories] = useState<DiscoverCategory[]>([]);
@@ -166,7 +169,6 @@ function PlaylistPane({ bottomInset }: { bottomInset: number }) {
 
   useEffect(() => {
     void loadPage(activeTag, 1);
-     
   }, [activeTag]);
 
   async function loadPage(tagId: number, nextPage: number) {
@@ -220,7 +222,8 @@ function PlaylistPane({ bottomInset }: { bottomInset: number }) {
     <FlatList
       data={loading || error ? [] : playlists}
       keyExtractor={(item) => item.id}
-      numColumns={3}
+      numColumns={columns}
+      key={`columns-${columns}`}
       showsVerticalScrollIndicator={false}
       onEndReachedThreshold={0.5}
       onEndReached={() => {
@@ -228,57 +231,46 @@ function PlaylistPane({ bottomInset }: { bottomInset: number }) {
           void loadPage(activeTag, page + 1);
         }
       }}
-      columnWrapperStyle={{ gap: 12, paddingHorizontal: 16 }}
-      contentContainerStyle={{
-        alignSelf: 'center',
-        width: '100%',
-        maxWidth: MaxContentWidth,
-        gap: 16,
-        paddingBottom: bottomInset,
-      }}
+      columnWrapperStyle={{ gap: CARD_GAP, justifyContent: 'center' }}
+      contentContainerStyle={{ gap: 16, paddingBottom: 24, paddingHorizontal: 12 }}
       ListHeaderComponent={
-        <YStack gap={10}>
+        <YStack gap="2">
           {categories.length ? (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}>
-              {categories.map((item) => (
-                <CategoryChip
-                  key={item.tagId}
-                  label={item.name}
-                  active={item.tagId === mainTag}
-                  palette={palette}
-                  onPress={() => {
-                    setMainTag(item.tagId);
-                    // 父分类本身查不到歌单，切换后默认选中第一个子分类
-                    setSonTag(item.sons.length ? item.sons[0].tagId : null);
-                  }}
-                />
-              ))}
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <XStack gap="2" px="1">
+                {categories.map((item) => (
+                  <Chip
+                    key={item.tagId}
+                    label={item.name}
+                    active={item.tagId === mainTag}
+                    onPress={() => {
+                      setMainTag(item.tagId);
+                      // 父分类本身查不到歌单，切换后默认选中第一个子分类
+                      setSonTag(item.sons.length ? item.sons[0].tagId : null);
+                    }}
+                  />
+                ))}
+              </XStack>
             </ScrollView>
           ) : null}
           {activeMain && activeMain.sons.length ? (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}>
-              {activeMain.sons.map((son) => (
-                <CategoryChip
-                  key={son.tagId}
-                  label={son.name}
-                  active={son.tagId === sonTag}
-                  palette={palette}
-                  onPress={() => setSonTag(son.tagId)}
-                />
-              ))}
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <XStack gap="2" px="1">
+                {activeMain.sons.map((son) => (
+                  <Chip
+                    key={son.tagId}
+                    label={son.name}
+                    active={son.tagId === sonTag}
+                    onPress={() => setSonTag(son.tagId)}
+                  />
+                ))}
+              </XStack>
             </ScrollView>
           ) : null}
         </YStack>
       }
       ListEmptyComponent={
         <PaneStatus
-          palette={palette}
           loading={loading}
           error={error}
           emptyText="这个分类暂时没有歌单"
@@ -287,23 +279,19 @@ function PlaylistPane({ bottomInset }: { bottomInset: number }) {
       }
       ListFooterComponent={
         loadingMore ? (
-          <XStack justifyContent="center" paddingVertical={16}>
-            <Spinner color={palette.accent} />
+          <XStack justify="center" py="4">
+            <Spinner color="accent-background" />
           </XStack>
         ) : null
       }
       renderItem={({ item }) => (
-        <PlaylistCard
+        <MediaCard
           title={item.title}
-          coverUrl={item.coverUrl}
-          playCountText={item.playCountText}
-          width={cardWidth}
-          onPress={() =>
-            router.push({
-              pathname: '/playlist/[id]',
-              params: { id: item.id, name: item.title, cover: item.coverUrl ?? '' },
-            })
-          }
+          subtitle={item.playCountText}
+          image={item.coverUrl}
+          href={`/playlist/${encodeURIComponent(item.id)}?name=${encodeURIComponent(
+            item.title
+          )}&cover=${encodeURIComponent(item.coverUrl ?? '')}`}
         />
       )}
     />
@@ -312,9 +300,7 @@ function PlaylistPane({ bottomInset }: { bottomInset: number }) {
 
 /* ---------------- 榜单 ---------------- */
 
-function RankingPane({ bottomInset }: { bottomInset: number }) {
-  const palette = usePalette();
-  const router = useRouter();
+function RankingPane() {
   const [ranks, setRanks] = useState<RankGroup[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -346,16 +332,9 @@ function RankingPane({ bottomInset }: { bottomInset: number }) {
       data={loading || error ? [] : ranks}
       keyExtractor={(item) => item.id}
       showsVerticalScrollIndicator={false}
-      contentContainerStyle={{
-        alignSelf: 'center',
-        width: '100%',
-        maxWidth: MaxContentWidth,
-        paddingHorizontal: 12,
-        paddingBottom: bottomInset,
-      }}
+      contentContainerStyle={{ paddingBottom: 24, paddingHorizontal: 12 }}
       ListEmptyComponent={
         <PaneStatus
-          palette={palette}
           loading={loading}
           error={error}
           emptyText="暂时没有可用的榜单"
@@ -363,33 +342,14 @@ function RankingPane({ bottomInset }: { bottomInset: number }) {
         />
       }
       renderItem={({ item }) => (
-        <XStack
-          alignItems="center"
-          gap={13}
-          paddingVertical={9}
-          paddingHorizontal={6}
-          borderRadius={16}
-          transition="quickest"
-          opacity="press:0.7" backgroundColor={`press:${palette.cardAlt}`} 
-          onPress={() =>
-            router.push({
-              pathname: '/rank/[id]',
-              params: { id: item.id, name: item.name, cover: item.coverUrl ?? '' },
-            })
-          }>
-          <Artwork uri={item.coverUrl} size={58} radius={14} />
-          <YStack flex={1} gap={3}>
-            <Text color={palette.text} fontSize={15} fontWeight="700" numberOfLines={1}>
-              {item.name}
-            </Text>
-            {item.intro ? (
-              <Text color={palette.textTertiary} fontSize={12} numberOfLines={1}>
-                {item.intro}
-              </Text>
-            ) : null}
-          </YStack>
-          <Ionicons name="chevron-forward" size={16} color={palette.textTertiary} />
-        </XStack>
+        <MediaListItem
+          title={item.name}
+          subtitle={item.intro}
+          image={item.coverUrl}
+          href={`/rank/${encodeURIComponent(item.id)}?name=${encodeURIComponent(
+            item.name
+          )}&cover=${encodeURIComponent(item.coverUrl ?? '')}`}
+        />
       )}
     />
   );
@@ -397,10 +357,8 @@ function RankingPane({ bottomInset }: { bottomInset: number }) {
 
 /* ---------------- 新碟 ---------------- */
 
-function AlbumPane({ bottomInset }: { bottomInset: number }) {
-  const palette = usePalette();
-  const router = useRouter();
-  const { cardWidth } = useGridMetrics();
+function AlbumPane() {
+  const columns = useGridColumns();
   const [albums, setAlbums] = useState<DiscoverAlbum[]>([]);
   const [region, setRegion] = useState<AlbumRegion | 'all'>('all');
   const [loading, setLoading] = useState(true);
@@ -434,35 +392,27 @@ function AlbumPane({ bottomInset }: { bottomInset: number }) {
     <FlatList
       data={loading || error ? [] : visible}
       keyExtractor={(item) => `${item.region}-${item.id}`}
-      numColumns={3}
+      numColumns={columns}
+      key={`columns-${columns}`}
       showsVerticalScrollIndicator={false}
-      columnWrapperStyle={{ gap: 12, paddingHorizontal: 16 }}
-      contentContainerStyle={{
-        alignSelf: 'center',
-        width: '100%',
-        maxWidth: MaxContentWidth,
-        gap: 16,
-        paddingBottom: bottomInset,
-      }}
+      columnWrapperStyle={{ gap: CARD_GAP, justifyContent: 'center' }}
+      contentContainerStyle={{ gap: 16, paddingBottom: 24, paddingHorizontal: 12 }}
       ListHeaderComponent={
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}>
-          {ALBUM_REGIONS.map((item) => (
-            <CategoryChip
-              key={item.value}
-              label={item.label}
-              active={item.value === region}
-              palette={palette}
-              onPress={() => setRegion(item.value)}
-            />
-          ))}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          <XStack gap="2" px="1">
+            {ALBUM_REGIONS.map((item) => (
+              <Chip
+                key={item.value}
+                label={item.label}
+                active={item.value === region}
+                onPress={() => setRegion(item.value)}
+              />
+            ))}
+          </XStack>
         </ScrollView>
       }
       ListEmptyComponent={
         <PaneStatus
-          palette={palette}
           loading={loading}
           error={error}
           emptyText="这个地区暂时没有新专辑"
@@ -470,33 +420,16 @@ function AlbumPane({ bottomInset }: { bottomInset: number }) {
         />
       }
       renderItem={({ item }) => (
-        <YStack
-          width={cardWidth}
-          gap={7}
-          transition="quickest"
-          opacity="press:0.75" scale="press:0.98" 
-          onPress={() =>
-            router.push({
-              pathname: '/album/[id]',
-              params: {
-                id: item.id,
-                name: item.name,
-                cover: item.coverUrl ?? '',
-                artist: item.artist,
-                date: item.publishDate,
-              },
-            })
-          }>
-          <Artwork uri={item.coverUrl} radius={16} />
-          <YStack gap={2} paddingHorizontal={2}>
-            <Text color={palette.text} fontSize={12.5} fontWeight="600" lineHeight={17} numberOfLines={2}>
-              {item.name}
-            </Text>
-            <Text color={palette.textTertiary} fontSize={11} numberOfLines={1}>
-              {item.artist}
-            </Text>
-          </YStack>
-        </YStack>
+        <MediaCard
+          title={item.name}
+          subtitle={item.artist}
+          image={item.coverUrl}
+          href={`/album/${encodeURIComponent(item.id)}?name=${encodeURIComponent(
+            item.name
+          )}&cover=${encodeURIComponent(item.coverUrl ?? '')}&artist=${encodeURIComponent(
+            item.artist
+          )}&date=${encodeURIComponent(item.publishDate)}`}
+        />
       )}
     />
   );
@@ -504,9 +437,7 @@ function AlbumPane({ bottomInset }: { bottomInset: number }) {
 
 /* ---------------- 新歌 ---------------- */
 
-function NewSongPane({ bottomInset }: { bottomInset: number }) {
-  const palette = usePalette();
-  const { track } = usePlayer();
+function NewSongPane() {
   const requestIdRef = useRef(0);
   const [tracks, setTracks] = useState<PlayerTrack[]>([]);
   const [actionTrack, setActionTrack] = useState<PlayerTrack | null>(null);
@@ -518,7 +449,6 @@ function NewSongPane({ bottomInset }: { bottomInset: number }) {
 
   useEffect(() => {
     void loadPage(1);
-     
   }, []);
 
   async function loadPage(nextPage: number) {
@@ -567,8 +497,6 @@ function NewSongPane({ bottomInset }: { bottomInset: number }) {
     }
   }
 
-  const activeHash = track?.hash;
-
   /** 从第 index 首开始播放整个新歌列表：先播已加载的，后台补齐剩余分页。 */
   function playFrom(index: number) {
     void playCollection({
@@ -583,63 +511,48 @@ function NewSongPane({ bottomInset }: { bottomInset: number }) {
   return (
     <>
       <FlatList
-      data={loading || error ? [] : tracks}
-      keyExtractor={(item, index) => `${item.hash}-${index}`}
-      showsVerticalScrollIndicator={false}
-      onEndReachedThreshold={0.5}
-      onEndReached={() => {
-        if (hasMore && !loading && !loadingMore) {
-          void loadPage(page + 1);
+        data={loading || error ? [] : tracks}
+        keyExtractor={(item, index) => `${item.hash}-${index}`}
+        showsVerticalScrollIndicator={false}
+        onEndReachedThreshold={0.5}
+        onEndReached={() => {
+          if (hasMore && !loading && !loadingMore) {
+            void loadPage(page + 1);
+          }
+        }}
+        contentContainerStyle={{ paddingBottom: 24, paddingHorizontal: 12 }}
+        ListHeaderComponent={
+          tracks.length ? (
+            <XStack px="2" pb="2">
+              <PlayAllButton onPress={() => playFrom(0)} />
+            </XStack>
+          ) : null
         }
-      }}
-      contentContainerStyle={{
-        alignSelf: 'center',
-        width: '100%',
-        maxWidth: MaxContentWidth,
-        paddingHorizontal: 12,
-        paddingBottom: bottomInset,
-      }}
-      ListHeaderComponent={
-        tracks.length ? (
-          <XStack
-            alignItems="center"
-            gap={5}
-            paddingHorizontal={6}
-            paddingBottom={8}
-            alignSelf="flex-start"
-            opacity="press:0.6" 
-            onPress={() => playFrom(0)}>
-            <Ionicons name="play-circle" size={17} color={palette.accent} />
-            <Text color={palette.accent} fontSize={13.5} fontWeight="600">
-              播放全部
-            </Text>
-          </XStack>
-        ) : null
-      }
-      ListEmptyComponent={
-        <PaneStatus
-          palette={palette}
-          loading={loading}
-          error={error}
-          emptyText="暂时没有新歌"
-          onRetry={() => void loadPage(1)}
-        />
-      }
-      ListFooterComponent={
-        loadingMore ? (
-          <XStack justifyContent="center" paddingVertical={16}>
-            <Spinner color={palette.accent} />
-          </XStack>
-        ) : null
-      }
-      renderItem={({ item, index }) => (
-        <SongListItem
-          track={item}
-          active={item.hash === activeHash}
-          onPress={() => playFrom(index)}
-          onMore={() => setActionTrack(item)}
-        />
-      )}
+        ListEmptyComponent={
+          <PaneStatus
+            loading={loading}
+            error={error}
+            emptyText="暂时没有新歌"
+            onRetry={() => void loadPage(1)}
+          />
+        }
+        ListFooterComponent={
+          loadingMore ? (
+            <XStack justify="center" py="4">
+              <Spinner color="accent-background" />
+            </XStack>
+          ) : null
+        }
+        renderItem={({ item, index }) => (
+          <MediaListItem
+            title={item.title}
+            subtitle={item.artist || '未知歌手'}
+            image={item.coverUrl}
+            durationMs={item.durationMs}
+            onPress={() => playFrom(index)}
+            onPressMore={() => setActionTrack(item)}
+          />
+        )}
       />
 
       <TrackActionsSheet
@@ -658,9 +571,7 @@ function NewSongPane({ bottomInset }: { bottomInset: number }) {
 /* ---------------- 页面 ---------------- */
 
 export default function DiscoverScreen() {
-  const palette = usePalette();
   const insets = useSafeAreaInsets();
-  const dockInset = useDockContentInset();
   const [tab, setTab] = useState<DiscoverTab>('playlist');
   const [mounted, setMounted] = useState<DiscoverTab[]>(['playlist']);
 
@@ -670,38 +581,42 @@ export default function DiscoverScreen() {
   }
 
   return (
-    <View flex={1} backgroundColor={palette.background}>
-      <YStack flex={1} paddingTop={insets.top + 14} gap={14}>
-        <YStack
-          alignSelf="center"
-          width="100%"
-          maxWidth={MaxContentWidth}
-          paddingHorizontal={16}
-          gap={14}>
-          <Text color={palette.text} fontSize={26} fontWeight="800" letterSpacing={0.3}>
+    <View flex={1} bg="background">
+      <YStack flex={1} pt={insets.top + 8} gap="3">
+        <YStack px="4" gap="3">
+          <H1 fontSize={28} fontWeight="800" letterSpacing={-0.5}>
             发现
-          </Text>
-          <SegmentedControl options={DISCOVER_TABS} value={tab} onChange={switchTab} />
+          </H1>
+          <XStack gap="2">
+            {DISCOVER_TABS.map((item) => (
+              <Chip
+                key={item.value}
+                label={item.label}
+                active={item.value === tab}
+                onPress={() => switchTab(item.value)}
+              />
+            ))}
+          </XStack>
         </YStack>
 
         {mounted.includes('playlist') ? (
           <View flex={1} display={tab === 'playlist' ? 'flex' : 'none'}>
-            <PlaylistPane bottomInset={dockInset} />
+            <PlaylistPane />
           </View>
         ) : null}
         {mounted.includes('ranking') ? (
           <View flex={1} display={tab === 'ranking' ? 'flex' : 'none'}>
-            <RankingPane bottomInset={dockInset} />
+            <RankingPane />
           </View>
         ) : null}
         {mounted.includes('album') ? (
           <View flex={1} display={tab === 'album' ? 'flex' : 'none'}>
-            <AlbumPane bottomInset={dockInset} />
+            <AlbumPane />
           </View>
         ) : null}
         {mounted.includes('song') ? (
           <View flex={1} display={tab === 'song' ? 'flex' : 'none'}>
-            <NewSongPane bottomInset={dockInset} />
+            <NewSongPane />
           </View>
         ) : null}
       </YStack>

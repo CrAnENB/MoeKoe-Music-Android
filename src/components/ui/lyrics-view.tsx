@@ -7,7 +7,6 @@ import { Spinner, Text, YStack } from 'tamagui';
 import { findActiveLyricIndex } from '@/features/player/lyrics';
 import { usePlayerProgressSelector } from '@/features/player/store';
 import type { LyricLine, LyricsStatus } from '@/features/player/types';
-import { usePalette } from '@/hooks/use-palette';
 
 type LyricsViewProps = {
   lines: LyricLine[];
@@ -57,7 +56,6 @@ const LyricRow = memo(function LyricRow({
 });
 
 export function LyricsView({ lines, status, onSeekLine, onRetry }: LyricsViewProps) {
-  const palette = usePalette();
   const scrollRef = useRef<ScrollView>(null);
   const lineOffsets = useRef<number[]>([]);
   const userScrollUntil = useRef(0);
@@ -93,8 +91,8 @@ export function LyricsView({ lines, status, onSeekLine, onRetry }: LyricsViewPro
   if (status === 'loading' || status === 'idle') {
     return (
       <YStack flex={1} alignItems="center" justifyContent="center" gap={12}>
-        <Spinner size="large" color={palette.accent} />
-        <Text color={palette.textTertiary} fontSize={13}>
+        <Spinner size="large" color="accent-background" />
+        <Text color="color-9" fontSize={13}>
           歌词加载中
         </Text>
       </YStack>
@@ -110,10 +108,10 @@ export function LyricsView({ lines, status, onSeekLine, onRetry }: LyricsViewPro
         gap={6}
         opacity="press:0.65" 
         onPress={onRetry}>
-        <Text color={palette.textSecondary} fontSize={16} fontWeight="600">
+        <Text color="color-10" fontSize={16} fontWeight="600">
           歌词加载失败
         </Text>
-        <Text color={palette.textTertiary} fontSize={12.5}>
+        <Text color="color-9" fontSize={12.5}>
           点击重试
         </Text>
       </YStack>
@@ -123,10 +121,10 @@ export function LyricsView({ lines, status, onSeekLine, onRetry }: LyricsViewPro
   if (!lines.length) {
     return (
       <YStack flex={1} alignItems="center" justifyContent="center" gap={6}>
-        <Text color={palette.textSecondary} fontSize={16} fontWeight="600">
+        <Text color="color-10" fontSize={16} fontWeight="600">
           暂无歌词
         </Text>
-        <Text color={palette.textTertiary} fontSize={12.5}>
+        <Text color="color-9" fontSize={12.5}>
           暂未找到匹配歌词
         </Text>
       </YStack>
@@ -152,8 +150,8 @@ export function LyricsView({ lines, status, onSeekLine, onRetry }: LyricsViewPro
           line={line}
           index={index}
           active={index === activeIndex}
-          activeColor={palette.accent}
-          inactiveColor={palette.textSecondary}
+          activeColor="color"
+          inactiveColor="color-9"
           onLayoutLine={handleLayoutLine}
           onSeekLine={onSeekLine}
         />

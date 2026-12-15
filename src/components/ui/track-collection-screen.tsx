@@ -1,20 +1,13 @@
-import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useRouter } from 'expo-router';
 import { startTransition, useEffect, useRef, useState } from 'react';
-import { FlatList, RefreshControl, StyleSheet, View as RNView } from 'react-native';
+import { FlatList, RefreshControl } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Spinner, Text, View, XStack, YStack } from 'tamagui';
+import { Button, SizableText, Spinner, View, XStack, YStack } from 'tamagui';
 
-import { Artwork } from '@/components/ui/artwork';
-import { MiniPlayer, MINI_PLAYER_HEIGHT } from '@/components/ui/mini-player';
-import { SongListItem } from '@/components/ui/song-list-item';
+import { BackButton, FloatingPlayer, HeroBanner, MediaListItem } from '@/components/sleek';
 import { TrackActionsSheet } from '@/components/ui/track-actions-sheet';
-import { MaxContentWidth } from '@/constants/theme';
 import { playCollection } from '@/features/player/play-collection';
 import { useHasTrack, usePlayer } from '@/features/player/store';
 import type { PlayerTrack } from '@/features/player/types';
-import { usePalette } from '@/hooks/use-palette';
 
 type TrackPage = {
   tracks: PlayerTrack[];
@@ -27,8 +20,6 @@ type TrackCollectionScreenProps = {
   title: string;
   subtitle?: string;
   coverUrl: string | null;
-  /** 没有封面图的集合（如云盘）用渐变图标块代替封面。 */
-  coverIcon?: keyof typeof Ionicons.glyphMap;
   circleCover?: boolean;
   showRank?: boolean;
   emptyText: string;
@@ -45,20 +36,19 @@ type ScreenState = {
   error: string;
 };
 
+const FLOATING_PLAYER_HEIGHT = 76;
+
 /** 榜单/专辑等“封面 + 分页曲目列表”页面的共享骨架。 */
 export function TrackCollectionScreen({
   collectionKey,
   title,
   subtitle,
   coverUrl,
-  coverIcon,
   circleCover = false,
   showRank = false,
   emptyText,
   loadPage,
 }: TrackCollectionScreenProps) {
-  const palette = usePalette();
-  const router = useRouter();
   const insets = useSafeAreaInsets();
   const hasTrack = useHasTrack();
   const { track } = usePlayer();
@@ -143,8 +133,8 @@ export function TrackCollectionScreen({
   }
 
   const activeHash = track?.hash;
-  const listBottomInset = insets.bottom + (hasTrack ? MINI_PLAYER_HEIGHT + 26 : 16) + 16;
-  const countText = state.total > 0 ? `共 ${state.total} 首` : state.tracks.length ? `${state.tracks.length} 首` : '';
+  const countText =
+    state.total > 0 ? `共 ${state.total} 首` : state.tracks.length ? `${state.tracks.length} 首` : '';
 
   /** 从第 index 首开始播放整个集合：先播已加载的，后台补齐剩余分页到队列。 */
   function playFrom(index: number) {
@@ -158,7 +148,7 @@ export function TrackCollectionScreen({
   }
 
   return (
-    <View flex={1} backgroundColor={palette.background}>
+    <View flex={1} bg="background">
       <FlatList
         data={state.tracks}
         keyExtractor={(item, index) => `${item.hash}-${index}`}
@@ -173,136 +163,93 @@ export function TrackCollectionScreen({
           <RefreshControl
             refreshing={refreshing}
             onRefresh={handleRefresh}
-            tintColor={palette.accent}
-            colors={[palette.accent]}
+            tintColor="#3690F7"
+            colors={['#3690F7']}
           />
         }
         contentContainerStyle={{
-          alignSelf: 'center',
-          width: '100%',
-          maxWidth: MaxContentWidth,
           paddingHorizontal: 12,
-          paddingTop: insets.top + 8,
-          paddingBottom: listBottomInset,
+          paddingTop: insets.top + 4,
+          paddingBottom: insets.bottom + (hasTrack ? FLOATING_PLAYER_HEIGHT + 24 : 24),
         }}
         ListHeaderComponent={
-          <YStack gap={18} paddingHorizontal={4} paddingBottom={16}>
-            <XStack
-              width={38}
-              height={38}
-              borderRadius={19}
-              alignItems="center"
-              justifyContent="center"
-              backgroundColor={palette.card}
-              borderWidth={StyleSheet.hairlineWidth}
-              borderColor={palette.border}
-              transition="quickest"
-              opacity="press:0.6" scale="press:0.94" 
-              onPress={() => router.back()}>
-              <Ionicons name="chevron-back" size={20} color={palette.text} />
-            </XStack>
-
-            <XStack gap={16} alignItems="center">
-              {!coverUrl && coverIcon ? (
-                <XStack
-                  width={112}
-                  height={112}
-                  borderRadius={20}
-                  overflow="hidden"
-                  alignItems="center"
-                  justifyContent="center">
-                  <LinearGradient
-                    colors={[palette.gradientStart, palette.gradientEnd]}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
-                    style={StyleSheet.absoluteFill}
-                  />
-                  <Ionicons name={coverIcon} size={46} color="#FFFFFF" />
-                </XStack>
-              ) : (
-                <Artwork uri={coverUrl} size={112} radius={20} circle={circleCover} />
-              )}
-              <YStack flex={1} gap={7}>
-                <Text color={palette.text} fontSize={20} fontWeight="800" numberOfLines={2}>
-                  {title}
-                </Text>
-                {subtitle ? (
-                  <Text color={palette.textTertiary} fontSize={12.5} lineHeight={18} numberOfLines={2}>
-                    {subtitle}
-                  </Text>
-                ) : null}
-                {countText ? (
-                  <Text color={palette.textTertiary} fontSize={12}>
-                    {countText}
-                  </Text>
-                ) : null}
-              </YStack>
-            </XStack>
-
-            {state.tracks.length ? (
-              <XStack
-                alignSelf="flex-start"
-                alignItems="center"
-                gap={7}
-                height={44}
-                paddingHorizontal={22}
-                borderRadius={22}
-                backgroundColor={palette.accent}
-                transition="quickest"
-                opacity="press:0.85" scale="press:0.97" 
-                onPress={() => playFrom(0)}>
-                <Ionicons name="play" size={16} color={palette.onAccent} />
-                <Text color={palette.onAccent} fontSize={14.5} fontWeight="700">
-                  播放全部
-                </Text>
-              </XStack>
-            ) : null}
+          <YStack px="1">
+            <BackButton />
+            <HeroBanner
+              title={title}
+              subtitle={subtitle}
+              image={coverUrl}
+              circle={circleCover}
+              showImage={Boolean(coverUrl)}
+              onPlay={state.tracks.length ? () => playFrom(0) : undefined}
+              onAddToQueue={
+                state.tracks.length
+                  ? () => {
+                      void playCollection({
+                        tracks: state.tracks,
+                        startIndex: -1,
+                        loadedPage: state.page,
+                        hasMore: state.hasMore,
+                        loadPage,
+                      });
+                    }
+                  : undefined
+              }>
+              {countText ? (
+                <SizableText color="color-9" fontSize={12}>
+                  {countText}
+                </SizableText>
+              ) : null}
+            </HeroBanner>
           </YStack>
         }
         ListEmptyComponent={
           state.loading ? (
-            <YStack alignItems="center" paddingVertical={70}>
-              <Spinner size="large" color={palette.accent} />
+            <YStack items="center" py="10">
+              <Spinner size="large" color="accent-background" />
             </YStack>
           ) : state.error ? (
-            <YStack alignItems="center" paddingVertical={60} gap={12} paddingHorizontal={28}>
-              <Ionicons name="cloud-offline-outline" size={36} color={palette.textTertiary} />
-              <Text color={palette.textTertiary} fontSize={13} textAlign="center">
+            <YStack items="center" py="10" gap="3" px="5">
+              <SizableText color="color-9" fontSize={13} text="center">
                 {state.error}
-              </Text>
-              <Text
-                color={palette.accent}
-                fontSize={14}
+              </SizableText>
+              <Button
+                size="sm"
+                rounded="full"
+                px="4"
+                bg="color-3"
+                color="accent-background"
                 fontWeight="600"
-                opacity="press:0.6" 
-                onPress={() => void loadTracks(1)}
-                suppressHighlighting>
+                scale="press:0.96"
+                onPress={() => void loadTracks(1)}>
                 重试
-              </Text>
+              </Button>
             </YStack>
           ) : (
-            <YStack alignItems="center" paddingVertical={60} gap={8}>
-              <Ionicons name="musical-note" size={34} color={palette.textTertiary} />
-              <Text color={palette.textTertiary} fontSize={13}>
+            <YStack items="center" py="10">
+              <SizableText color="color-9" fontSize={13}>
                 {emptyText}
-              </Text>
+              </SizableText>
             </YStack>
           )
         }
         ListFooterComponent={
           state.loadingMore ? (
-            <XStack justifyContent="center" paddingVertical={16}>
-              <Spinner color={palette.accent} />
+            <XStack justify="center" py="4">
+              <Spinner color="accent-background" />
             </XStack>
           ) : null
         }
         renderItem={({ item, index }) => (
-          <SongListItem
-            track={item}
-            rank={showRank ? index + 1 : undefined}
-            active={item.hash === activeHash}
+          <MediaListItem
+            title={item.title}
+            subtitle={item.artist || '未知歌手'}
+            image={item.coverUrl}
+            durationMs={item.durationMs}
+            trackNumber={showRank ? index + 1 : undefined}
             onPress={() => playFrom(index)}
-            onMore={() => setActionTrack(item)}
+            onPressMore={() => setActionTrack(item)}
+            active={item.hash === activeHash}
           />
         )}
       />
@@ -317,26 +264,11 @@ export function TrackCollectionScreen({
         track={actionTrack}
       />
 
-      <RNView
-        pointerEvents="box-none"
-        style={[styles.miniDock, { bottom: Math.max(insets.bottom, 12) }]}>
-        <RNView pointerEvents="box-none" style={styles.miniDockInner}>
-          <MiniPlayer />
-        </RNView>
-      </RNView>
+      {hasTrack ? (
+        <YStack position="absolute" left={0} right={0} bottom={insets.bottom + 8}>
+          <FloatingPlayer />
+        </YStack>
+      ) : null}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  miniDock: {
-    position: 'absolute',
-    left: 16,
-    right: 16,
-    alignItems: 'center',
-  },
-  miniDockInner: {
-    width: '100%',
-    maxWidth: 680,
-  },
-});

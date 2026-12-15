@@ -1,22 +1,28 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { startTransition, useEffect, useRef, useState } from 'react';
-import { Alert, FlatList, Modal, StyleSheet, TextInput, View as RNView } from 'react-native';
+import { Alert, FlatList, Modal, StyleSheet, View as RNView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Sheet, Spinner, Text, View, XStack, YStack } from 'tamagui';
+import {
+  Button,
+  Input,
+  Sheet,
+  SizableText,
+  Spinner,
+  TextArea,
+  View,
+  XStack,
+  YStack,
+} from 'tamagui';
 
-import { Artwork } from '@/components/ui/artwork';
-import { MiniPlayer, MINI_PLAYER_HEIGHT } from '@/components/ui/mini-player';
-import { SongListItem } from '@/components/ui/song-list-item';
+import { BackButton, FloatingPlayer, HeroBanner, MediaListItem } from '@/components/sleek';
 import { showToast } from '@/components/ui/toast';
 import { TrackActionsSheet } from '@/components/ui/track-actions-sheet';
-import { MaxContentWidth } from '@/constants/theme';
 import { libraryActions, useLibrary } from '@/features/library/store';
 import { fetchPlaylistTracks, type PlaylistInfo } from '@/features/playlist/playlist-api';
 import { playCollection } from '@/features/player/play-collection';
 import { useHasTrack, usePlayer } from '@/features/player/store';
-import { usePalette } from '@/hooks/use-palette';
 import type { PlayerTrack } from '@/features/player/types';
+import { MoreVertical as MoreVerticalIcon } from '@/icons';
 
 type ScreenState = {
   info: PlaylistInfo | null;
@@ -28,8 +34,9 @@ type ScreenState = {
   error: string;
 };
 
+const FLOATING_PLAYER_HEIGHT = 76;
+
 export default function PlaylistScreen() {
-  const palette = usePalette();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const hasTrack = useHasTrack();
@@ -219,10 +226,9 @@ export default function PlaylistScreen() {
   const title = state.info?.name || fallbackName || '歌单';
   const coverUrl = state.info?.coverUrl ?? fallbackCover;
   const activeHash = track?.hash;
-  const listBottomInset = insets.bottom + (hasTrack ? MINI_PLAYER_HEIGHT + 26 : 16) + 16;
 
   return (
-    <View flex={1} backgroundColor={palette.background}>
+    <View flex={1} bg="background">
       <FlatList
         data={state.tracks}
         keyExtractor={(item, index) => `${item.hash}-${index}`}
@@ -234,130 +240,90 @@ export default function PlaylistScreen() {
           }
         }}
         contentContainerStyle={{
-          alignSelf: 'center',
-          width: '100%',
-          maxWidth: MaxContentWidth,
           paddingHorizontal: 12,
-          paddingTop: insets.top + 8,
-          paddingBottom: listBottomInset,
+          paddingTop: insets.top + 4,
+          paddingBottom: insets.bottom + (hasTrack ? FLOATING_PLAYER_HEIGHT + 24 : 24),
         }}
         ListHeaderComponent={
-          <YStack gap={18} paddingHorizontal={4} paddingBottom={16}>
-            <XStack alignItems="center" justifyContent="space-between">
-              <XStack
-                width={38}
-                height={38}
-                borderRadius={19}
-                alignItems="center"
-                justifyContent="center"
-                backgroundColor={palette.card}
-                borderWidth={StyleSheet.hairlineWidth}
-                borderColor={palette.border}
-                transition="quickest"
-                opacity="press:0.6" scale="press:0.94" 
-                onPress={() => router.back()}>
-                <Ionicons name="chevron-back" size={20} color={palette.text} />
-              </XStack>
+          <YStack px="1">
+            <XStack items="center" justify="space-between">
+              <BackButton />
               {canRename || canDelete ? (
-                <XStack
-                  width={38}
-                  height={38}
-                  borderRadius={19}
-                  alignItems="center"
-                  justifyContent="center"
-                  backgroundColor={palette.card}
-                  borderWidth={StyleSheet.hairlineWidth}
-                  borderColor={palette.border}
-                  transition="quickest"
-                  opacity="press:0.6" scale="press:0.94" 
+                <Button
+                  icon={<MoreVerticalIcon size={20} color="color" />}
+                  size="sm"
+                  circular
+                  variant="quiet"
+                  scale="press:0.9"
+                  w={40}
+                  h={40}
                   accessibilityLabel="歌单更多操作"
-                  onPress={() => setMenuOpen(true)}>
-                  <Ionicons name="ellipsis-horizontal" size={19} color={palette.text} />
-                </XStack>
+                  onPress={() => setMenuOpen(true)}
+                />
               ) : null}
             </XStack>
 
-            <XStack gap={16} alignItems="center">
-              <Artwork uri={coverUrl} size={112} radius={20} />
-              <YStack flex={1} gap={7}>
-                <Text color={palette.text} fontSize={20} fontWeight="800" numberOfLines={2}>
-                  {title}
-                </Text>
-                {state.info?.intro ? (
-                  <Text color={palette.textTertiary} fontSize={12.5} lineHeight={18} numberOfLines={2}>
-                    {state.info.intro.replace(/\s+/g, ' ')}
-                  </Text>
-                ) : null}
-                <Text color={palette.textTertiary} fontSize={12}>
-                  {state.info?.count ? `共 ${state.info.count} 首` : ''}
-                </Text>
-              </YStack>
-            </XStack>
-
-            {state.tracks.length ? (
-              <XStack
-                alignSelf="flex-start"
-                alignItems="center"
-                gap={7}
-                height={44}
-                paddingHorizontal={22}
-                borderRadius={22}
-                backgroundColor={palette.accent}
-                transition="quickest"
-                opacity="press:0.85" scale="press:0.97" 
-                onPress={() => playFrom(0)}>
-                <Ionicons name="play" size={16} color={palette.onAccent} />
-                <Text color={palette.onAccent} fontSize={14.5} fontWeight="700">
-                  播放全部
-                </Text>
-              </XStack>
-            ) : null}
+            <HeroBanner
+              title={title}
+              subtitle={state.info?.intro ? state.info.intro.replace(/\s+/g, ' ') : undefined}
+              image={coverUrl}
+              showImage={Boolean(coverUrl)}
+              onPlay={state.tracks.length ? () => playFrom(0) : undefined}>
+              {state.info?.count ? (
+                <SizableText color="color-9" fontSize={12}>
+                  共 {state.info.count} 首
+                </SizableText>
+              ) : null}
+            </HeroBanner>
           </YStack>
         }
         ListEmptyComponent={
           state.loading ? (
-            <YStack alignItems="center" paddingVertical={70}>
-              <Spinner size="large" color={palette.accent} />
+            <YStack items="center" py="10">
+              <Spinner size="large" color="accent-background" />
             </YStack>
           ) : state.error ? (
-            <YStack alignItems="center" paddingVertical={60} gap={12} paddingHorizontal={28}>
-              <Ionicons name="cloud-offline-outline" size={36} color={palette.textTertiary} />
-              <Text color={palette.textTertiary} fontSize={13} textAlign="center">
+            <YStack items="center" py="10" gap="3" px="5">
+              <SizableText color="color-9" fontSize={13} text="center">
                 {state.error}
-              </Text>
-              <Text
-                color={palette.accent}
-                fontSize={14}
+              </SizableText>
+              <Button
+                size="sm"
+                rounded="full"
+                px="4"
+                bg="color-3"
+                color="accent-background"
                 fontWeight="600"
-                opacity="press:0.6" 
-                onPress={() => void loadPage(1)}
-                suppressHighlighting>
+                scale="press:0.96"
+                onPress={() => void loadPage(1)}>
                 重试
-              </Text>
+              </Button>
             </YStack>
           ) : (
-            <YStack alignItems="center" paddingVertical={60} gap={8}>
-              <Ionicons name="musical-note" size={34} color={palette.textTertiary} />
-              <Text color={palette.textTertiary} fontSize={13}>
+            <YStack items="center" py="10">
+              <SizableText color="color-9" fontSize={13}>
                 这个歌单还没有歌曲
-              </Text>
+              </SizableText>
             </YStack>
           )
         }
         ListFooterComponent={
           state.loadingMore ? (
-            <XStack justifyContent="center" paddingVertical={16}>
-              <Spinner color={palette.accent} />
+            <XStack justify="center" py="4">
+              <Spinner color="accent-background" />
             </XStack>
           ) : null
         }
         renderItem={({ item, index }) => (
-          <SongListItem
-            track={item}
-            rank={index + 1}
+          <MediaListItem
+            title={item.title}
+            subtitle={item.artist || '未知歌手'}
+            image={item.coverUrl}
+            durationMs={item.durationMs}
+            trackNumber={index + 1}
             active={item.hash === activeHash}
             onPress={() => playFrom(index)}
-            onMore={() => setActionTrack(item)}
+            onPressMore={() => setActionTrack(item)}
           />
         )}
       />
@@ -378,74 +344,57 @@ export default function PlaylistScreen() {
       />
 
       <Sheet
-        modal={false}
+        modal
         open={menuOpen}
         onOpenChange={setMenuOpen}
-        snapPointsMode="fit"
+        snapPoints={[35]}
         dismissOnSnapToBottom
         transition="medium"
         zIndex={100000}>
-        <Sheet.Overlay
-          transition="quick"
-          backgroundColor="rgba(8, 8, 14, 0.42)"
-          opacity="enter:0 exit:0" 
-          
-        />
-        <Sheet.Handle backgroundColor={palette.cardAlt} width={40} alignSelf="center" />
-        <Sheet.Container
-          backgroundColor={palette.card}
-          borderTopLeftRadius={26}
-          borderTopRightRadius={26}
-          paddingTop="3"
-          paddingBottom={Math.max(insets.bottom, 16) + 6}>
-          <YStack paddingHorizontal={16} gap={4}>
-            <Text
-              color={palette.textTertiary}
-              fontSize={12}
-              paddingBottom={4}
-              paddingHorizontal={12}
-              numberOfLines={1}>
-              {title}
-            </Text>
-            {canRename ? (
-              <XStack
-                height={52}
-                alignItems="center"
-                gap={12}
-                borderRadius={14}
-                paddingHorizontal={12}
-                transition="quickest"
-                opacity="press:0.6" 
-                onPress={() => {
-                  setMenuOpen(false);
-                  setNameText(libraryPlaylist?.name ?? title);
-                  setIntroText(libraryPlaylist?.intro ?? '');
-                  setTagsText(libraryPlaylist?.tags ?? '');
-                  setEditorOpen(true);
-                }}>
-                <Ionicons name="create-outline" size={19} color={palette.text} />
-                <Text color={palette.text} fontSize={15} fontWeight="500">
-                  编辑歌单信息
-                </Text>
-              </XStack>
-            ) : null}
-            {canDelete ? (
-              <XStack
-                height={52}
-                alignItems="center"
-                gap={12}
-                borderRadius={14}
-                paddingHorizontal={12}
-                transition="quickest"
-                opacity="press:0.6" 
-                onPress={confirmDelete}>
-                <Ionicons name="trash-outline" size={19} color={palette.danger} />
-                <Text color={palette.danger} fontSize={15} fontWeight="500">
-                  {libraryPlaylist?.isMine ? '删除歌单' : '取消收藏'}
-                </Text>
-              </XStack>
-            ) : null}
-          </YStack>
+        <Sheet.Overlay transition="lazy" bg="shadow-6" opacity="enter:0 exit:0" />
+        <Sheet.Container flex={1} p="4" gap="2-5">
+          <Sheet.Handle bg="color-7" />
+          <Sheet.Background
+            borderTopLeftRadius="2xl"
+            borderTopRightRadius="2xl"
+            borderTopWidth={1}
+            borderTopColor="border-color"
+          />
+
+          <SizableText color="color-9" fontSize={12} px="2" numberOfLines={1}>
+            {title}
+          </SizableText>
+
+          {canRename ? (
+            <Button
+              size="lg"
+              justify="flex-start"
+              rounded="xl"
+              bg="hover:color-3 press:color-4"
+              color="color"
+              fontWeight="500"
+              onPress={() => {
+                setMenuOpen(false);
+                setNameText(libraryPlaylist?.name ?? title);
+                setIntroText(libraryPlaylist?.intro ?? '');
+                setTagsText(libraryPlaylist?.tags ?? '');
+                setEditorOpen(true);
+              }}>
+              编辑歌单信息
+            </Button>
+          ) : null}
+          {canDelete ? (
+            <Button
+              size="lg"
+              justify="flex-start"
+              rounded="xl"
+              bg="hover:color-3 press:color-4"
+              color="red-700"
+              fontWeight="500"
+              onPress={confirmDelete}>
+              {libraryPlaylist?.isMine ? '删除歌单' : '取消收藏'}
+            </Button>
+          ) : null}
         </Sheet.Container>
       </Sheet>
 
@@ -455,87 +404,80 @@ export default function PlaylistScreen() {
         animationType="fade"
         onRequestClose={() => setEditorOpen(false)}>
         <RNView style={styles.modalBackdrop}>
-          <YStack
-            style={styles.modalCard}
-            backgroundColor={palette.card}
-            borderColor={palette.border}>
-            <Text color={palette.text} fontSize={16} fontWeight="700">
+          <YStack style={styles.modalCard} bg="color-2" borderColor="border-color">
+            <SizableText color="color" fontSize={16} fontWeight="700">
               编辑歌单信息
-            </Text>
-            <TextInput
+            </SizableText>
+            <Input
               value={nameText}
               onChangeText={setNameText}
               autoFocus
               maxLength={40}
               placeholder="歌单名称"
-              placeholderTextColor={palette.textTertiary}
-              style={[styles.modalInput, { color: palette.text, backgroundColor: palette.cardAlt }]}
+              placeholderTextColor="placeholder-color"
+              bg="color-3"
+              color="color"
+              rounded="xl"
+              h={46}
             />
-            <TextInput
+            <TextArea
               value={introText}
               onChangeText={setIntroText}
               maxLength={200}
-              multiline
               placeholder="简介（可留空）"
-              placeholderTextColor={palette.textTertiary}
-              style={[
-                styles.modalInput,
-                styles.modalInputMulti,
-                { color: palette.text, backgroundColor: palette.cardAlt },
-              ]}
+              placeholderTextColor="placeholder-color"
+              bg="color-3"
+              color="color"
+              rounded="xl"
+              h={76}
+              verticalAlign="top"
             />
-            <TextInput
+            <Input
               value={tagsText}
               onChangeText={setTagsText}
               maxLength={60}
               placeholder="标签，用逗号分隔（可留空）"
-              placeholderTextColor={palette.textTertiary}
-              style={[styles.modalInput, { color: palette.text, backgroundColor: palette.cardAlt }]}
+              placeholderTextColor="placeholder-color"
+              bg="color-3"
+              color="color"
+              rounded="xl"
+              h={46}
             />
-            <XStack alignItems="center" justifyContent="flex-end" gap={18}>
-              <Text
-                color={palette.textSecondary}
-                fontSize={14}
+            <XStack items="center" justify="flex-end" gap="3">
+              <Button
+                size="sm"
+                variant="quiet"
+                color="color-10"
                 fontWeight="600"
-                opacity="press:0.6" 
                 onPress={() => setEditorOpen(false)}>
                 取消
-              </Text>
-              <Text
-                color={savingInfo ? palette.textTertiary : palette.accent}
-                fontSize={14}
+              </Button>
+              <Button
+                size="sm"
+                bg="accent-background"
+                color="white"
+                rounded="full"
+                px="4"
                 fontWeight="700"
-                opacity="press:0.6" 
+                disabled={savingInfo}
                 onPress={() => void handleSaveInfo()}>
                 {savingInfo ? '保存中…' : '保存'}
-              </Text>
+              </Button>
             </XStack>
           </YStack>
         </RNView>
       </Modal>
 
-      <RNView
-        pointerEvents="box-none"
-        style={[styles.miniDock, { bottom: Math.max(insets.bottom, 12) }]}>
-        <RNView pointerEvents="box-none" style={styles.miniDockInner}>
-          <MiniPlayer />
-        </RNView>
-      </RNView>
+      {hasTrack ? (
+        <YStack position="absolute" left={0} right={0} bottom={insets.bottom + 8}>
+          <FloatingPlayer />
+        </YStack>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  miniDock: {
-    position: 'absolute',
-    left: 16,
-    right: 16,
-    alignItems: 'center',
-  },
-  miniDockInner: {
-    width: '100%',
-    maxWidth: 680,
-  },
   modalBackdrop: {
     flex: 1,
     alignItems: 'center',
@@ -550,17 +492,5 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     padding: 18,
     gap: 14,
-  },
-  modalInput: {
-    height: 46,
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    fontSize: 15,
-  },
-  modalInputMulti: {
-    height: 76,
-    paddingTop: 12,
-    paddingBottom: 12,
-    textAlignVertical: 'top',
   },
 });

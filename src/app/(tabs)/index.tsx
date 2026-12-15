@@ -1,23 +1,20 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { startTransition, useEffect, useRef, useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
+import { RefreshControl, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Spinner, Text, View, XStack, YStack } from 'tamagui';
+import { Button, ScrollView, SizableText, XStack, YStack } from 'tamagui';
 
-import { Artwork } from '@/components/ui/artwork';
+import { ContentRails, LoadingView, TryAgain, type RailData } from '@/components/sleek';
 import { BannerCarousel } from '@/components/ui/banner-carousel';
-import { PlaylistCard } from '@/components/ui/playlist-card';
-import { RankCard } from '@/components/ui/rank-card';
-import { SectionHeader } from '@/components/ui/section-header';
-import { SongListItem } from '@/components/ui/song-list-item';
 import { TrackActionsSheet } from '@/components/ui/track-actions-sheet';
-import { MaxContentWidth, WideBreakpoint } from '@/constants/theme';
-import { loadHomeData, type HomeData, type HomeSong } from '@/features/home/load-home-data';
-import { playerActions, usePlayer } from '@/features/player/store';
+import { loadHomeData, type HomeData } from '@/features/home/load-home-data';
+import { playerActions } from '@/features/player/store';
 import type { PlayerTrack } from '@/features/player/types';
-import { useDockContentInset } from '@/hooks/use-dock-inset';
-import { usePalette } from '@/hooks/use-palette';
+import {
+  AudioWaveform as AudioWaveformIcon,
+  Play as PlayIcon,
+  Search as SearchIcon,
+} from '@/icons';
 import { formatApiError } from '@/lib/api-parse';
 
 type ScreenState = {
@@ -27,100 +24,29 @@ type ScreenState = {
   errorMessage: string;
 };
 
-const DAILY_COLUMN_SIZE = 6;
-
-function chunkSongs<T>(items: T[], size: number): T[][] {
-  const chunks: T[][] = [];
-  for (let index = 0; index < items.length; index += size) {
-    chunks.push(items.slice(index, index + size));
-  }
-  return chunks;
-}
-
-function HomeSongCard({
-  song,
-  active,
-  width,
-  onPress,
-  onMore,
-}: {
-  song: HomeSong;
-  active: boolean;
-  width: number;
-  onPress: () => void;
-  onMore: () => void;
-}) {
-  const palette = usePalette();
-
+function PlayAllButton({ onPress }: { onPress: () => void }) {
   return (
-    <YStack
-      width={width}
-      gap={8}
-      padding={8}
-      borderRadius={12}
-      backgroundColor={active ? palette.accentSoft : palette.card}
-      borderWidth={StyleSheet.hairlineWidth}
-      borderColor={active ? palette.accentBorder : palette.border}
-      transition="quickest"
-      opacity="press:0.75" scale="press:0.98" 
+    <Button
+      size="sm"
+      color="accent-background"
+      fontSize={13}
+      fontWeight="600"
+      opacity="hover:0.85 press:0.75"
+      scale="press:0.96"
+      variant="quiet"
+      px="2"
+      h={28}
+      icon={<PlayIcon size={13} color="accent-background" fill="accent-background" />}
       onPress={onPress}>
-      <View>
-        <Artwork uri={song.coverUrl} radius={9} />
-        <XStack
-          position="absolute"
-          right={7}
-          top={7}
-          width={30}
-          height={30}
-          borderRadius={15}
-          alignItems="center"
-          justifyContent="center"
-          backgroundColor="rgba(12, 12, 18, 0.54)"
-          opacity="press:0.65" scale="press:0.92" 
-          onPress={(event) => {
-            event.stopPropagation();
-            onMore();
-          }}>
-          <Ionicons name="ellipsis-horizontal" size={16} color="#FFFFFF" />
-        </XStack>
-        {active ? (
-          <XStack
-            position="absolute"
-            left={7}
-            bottom={7}
-            width={28}
-            height={28}
-            borderRadius={14}
-            alignItems="center"
-            justifyContent="center"
-            backgroundColor="rgba(12, 12, 18, 0.54)">
-            <Ionicons name="pulse" size={15} color="#FFFFFF" />
-          </XStack>
-        ) : null}
-      </View>
-      <YStack gap={3} paddingHorizontal={2}>
-        <Text
-          color={active ? palette.accent : palette.text}
-          fontSize={13.5}
-          fontWeight="700"
-          numberOfLines={1}>
-          {song.title}
-        </Text>
-        <Text color={palette.textSecondary} fontSize={12} numberOfLines={1}>
-          {song.artist || '未知歌手'}
-        </Text>
-      </YStack>
-    </YStack>
+      播放全部
+    </Button>
   );
 }
 
 export default function HomeScreen() {
-  const palette = usePalette();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const dockInset = useDockContentInset();
   const { width } = useWindowDimensions();
-  const { track } = usePlayer();
   const requestIdRef = useRef(0);
   const [state, setState] = useState<ScreenState>({
     homeData: null,
@@ -130,14 +56,9 @@ export default function HomeScreen() {
   });
   const [actionTrack, setActionTrack] = useState<PlayerTrack | null>(null);
 
-  const contentWidth = Math.min(width, MaxContentWidth) - 32;
-  const playlistColumns = contentWidth >= WideBreakpoint ? 3 : 2;
-  const playlistCardWidth = Math.floor(
-    (contentWidth - 14 * (playlistColumns - 1)) / playlistColumns
-  );
+  const contentWidth = Math.min(width, 720) - 24;
   const bannerWidth = Math.min(contentWidth, 560);
   const bannerHeight = Math.round(bannerWidth * 0.44);
-  const songCardWidth = Math.min(156, Math.max(136, Math.floor(contentWidth * 0.42)));
 
   async function refreshHome(mode: 'initial' | 'refresh' = 'initial') {
     const requestId = ++requestIdRef.current;
@@ -187,259 +108,156 @@ export default function HomeScreen() {
   }, []);
 
   if (!state.homeData && state.initialLoading) {
-    return (
-      <YStack flex={1} alignItems="center" justifyContent="center" gap={14} backgroundColor={palette.background}>
-        <Spinner size="large" color={palette.accent} />
-        <Text color={palette.textTertiary} fontSize={13.5}>
-          正在为你准备今日推荐
-        </Text>
-      </YStack>
-    );
+    return <LoadingView />;
   }
 
   if (!state.homeData) {
-    return (
-      <YStack
-        flex={1}
-        alignItems="center"
-        justifyContent="center"
-        gap={18}
-        paddingHorizontal={32}
-        backgroundColor={palette.background}>
-        <Ionicons name="cloud-offline-outline" size={44} color={palette.textTertiary} />
-        <YStack alignItems="center" gap={6}>
-          <Text color={palette.text} fontSize={17} fontWeight="700">
-            内容加载失败
-          </Text>
-          <Text color={palette.textTertiary} fontSize={13} textAlign="center">
-            {state.errorMessage || '网络似乎不太顺畅，请稍后重试'}
-          </Text>
-        </YStack>
-        <XStack
-          paddingHorizontal={26}
-          height={44}
-          alignItems="center"
-          borderRadius={999}
-          backgroundColor={palette.accent}
-          transition="quickest"
-          opacity="press:0.8" scale="press:0.97" 
-          onPress={() => void refreshHome('initial')}>
-          <Text color={palette.onAccent} fontSize={14.5} fontWeight="700">
-            重新加载
-          </Text>
-        </XStack>
-      </YStack>
-    );
+    return <TryAgain refresh={() => void refreshHome('initial')} />;
   }
 
   const { homeData } = state;
-  const activeHash = track?.hash;
-  const dailyColumns = chunkSongs(homeData.dailySongs, DAILY_COLUMN_SIZE);
+
+  const rails: RailData[] = [
+    {
+      id: 'daily',
+      heading: '每日推荐',
+      more: <PlayAllButton onPress={() => void playerActions.playTracks(homeData.dailySongs, 0)} />,
+      items: homeData.dailySongs.map((song, index) => ({
+        id: song.hash,
+        title: song.title,
+        subtitle: song.artist || '未知歌手',
+        image: song.coverUrl,
+        onPress: () => void playerActions.playTracks(homeData.dailySongs, index),
+        onLongPress: () => setActionTrack(song),
+      })),
+    },
+    {
+      id: 'playlists',
+      heading: '推荐歌单',
+      items: homeData.playlists.map((playlist) => ({
+        id: playlist.gid,
+        title: playlist.title,
+        subtitle: playlist.playCountText,
+        image: playlist.coverUrl,
+        href: `/playlist/${encodeURIComponent(playlist.gid)}?name=${encodeURIComponent(
+          playlist.title
+        )}&cover=${encodeURIComponent(playlist.coverUrl ?? '')}`,
+      })),
+    },
+    {
+      id: 'ranks',
+      heading: '排行榜',
+      items: homeData.rankCards.map((card) => ({
+        id: card.id,
+        title: card.title,
+        subtitle: card.songs[0]?.title,
+        image: card.coverUrl,
+        href: `/rank/${encodeURIComponent(card.id)}?name=${encodeURIComponent(
+          card.title
+        )}&cover=${encodeURIComponent(card.coverUrl ?? '')}`,
+      })),
+    },
+    {
+      id: 'new-songs',
+      heading: '新歌速递',
+      more: <PlayAllButton onPress={() => void playerActions.playTracks(homeData.newSongs, 0)} />,
+      items: homeData.newSongs.map((song, index) => ({
+        id: song.hash,
+        title: song.title,
+        subtitle: song.artist || '未知歌手',
+        image: song.coverUrl,
+        onPress: () => void playerActions.playTracks(homeData.newSongs, index),
+        onLongPress: () => setActionTrack(song),
+      })),
+    },
+  ];
 
   return (
-    <View flex={1} backgroundColor={palette.background}>
+    <YStack flex={1} bg="background">
       <ScrollView
+        px="3"
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
             refreshing={state.refreshing}
             onRefresh={() => void refreshHome('refresh')}
-            tintColor={palette.accent}
-            colors={[palette.accent]}
+            tintColor="#3690F7"
+            colors={['#3690F7']}
             progressViewOffset={insets.top}
           />
         }
-        contentContainerStyle={[
-          styles.content,
-          {
-            paddingTop: insets.top + 14,
-            paddingBottom: dockInset,
-          },
-        ]}>
+        contentContainerStyle={{ paddingBottom: 24, paddingTop: insets.top + 4 }}>
         <XStack
-          alignItems="center"
-          gap={9}
-          height={46}
-          paddingHorizontal={16}
-          borderRadius={23}
-          backgroundColor={palette.card}
-          borderWidth={StyleSheet.hairlineWidth}
-          borderColor={palette.border}
-          transition="quickest"
-          opacity="press:0.7" scale="press:0.99" 
+          items="center"
+          gap="2-5"
+          h={46}
+          px="3"
+          mb="2"
+          rounded="xl"
+          bg="color-3"
+          borderWidth={1}
+          borderColor="border-color"
+          cursor="pointer"
+          opacity="press:0.8"
           onPress={() => router.push('/search')}>
-          <Ionicons name="search" size={17} color={palette.textTertiary} />
-          <Text flex={1} color={palette.textTertiary} fontSize={14}>
+          <SearchIcon size={17} color="color-9" />
+          <SizableText flex={1} color="color-9" fontSize={14}>
             搜索歌曲、歌手、歌单
-          </Text>
+          </SizableText>
           <XStack
-            width={30}
-            height={30}
-            alignItems="center"
-            justifyContent="center"
-            opacity="press:0.6" scale="press:0.92" 
-            onPress={() => router.push('/recognize')}>
-            <Ionicons name="mic-outline" size={19} color={palette.accent} />
+            w={32}
+            h={32}
+            items="center"
+            justify="center"
+            rounded="full"
+            opacity="press:0.6"
+            onPress={(event) => {
+              event.stopPropagation();
+              router.push('/recognize');
+            }}>
+            <AudioWaveformIcon size={19} color="accent-background" />
           </XStack>
         </XStack>
 
         {state.errorMessage ? (
-          <XStack
-            alignItems="center"
-            gap={8}
-            paddingHorizontal={14}
-            paddingVertical={10}
-            borderRadius={14}
-            backgroundColor={palette.dangerSoft}>
-            <Ionicons name="alert-circle" size={15} color={palette.danger} />
-            <Text flex={1} color={palette.danger} fontSize={12.5}>
+          <XStack items="center" px="3" py="2" mb="2" rounded="xl" bg="red-600">
+            <SizableText flex={1} color="white" fontSize={12.5}>
               部分内容刷新失败，正在展示上次内容
-            </Text>
+            </SizableText>
           </XStack>
         ) : null}
 
         {homeData.banners.length ? (
-          <BannerCarousel
-            banners={homeData.banners}
-            bannerWidth={bannerWidth}
-            bannerHeight={bannerHeight}
-            onPressBanner={(banner) => {
-              if (banner.playlistGid) {
-                router.push({
-                  pathname: '/playlist/[id]',
-                  params: {
-                    id: banner.playlistGid,
-                    name: banner.title,
-                    cover: banner.imageUrl ?? '',
-                  },
-                });
-                return;
-              }
+          <YStack items="center" py="2">
+            <BannerCarousel
+              banners={homeData.banners}
+              bannerWidth={bannerWidth}
+              bannerHeight={bannerHeight}
+              onPressBanner={(banner) => {
+                if (banner.playlistGid) {
+                  router.push({
+                    pathname: '/playlist/[id]',
+                    params: {
+                      id: banner.playlistGid,
+                      name: banner.title,
+                      cover: banner.imageUrl ? String(banner.imageUrl) : '',
+                    },
+                  });
+                  return;
+                }
 
-              if (banner.linkUrl) {
-                router.push({
-                  pathname: '/web',
-                  params: { url: banner.linkUrl, title: banner.title },
-                });
-              }
-            }}
-          />
-        ) : null}
-
-        {homeData.dailySongs.length ? (
-          <YStack gap={12}>
-            <SectionHeader
-              title="每日推荐"
-              subtitle="根据你的口味每天更新"
-              actionLabel="播放全部"
-              onAction={() => void playerActions.playTracks(homeData.dailySongs, 0)}
+                if (banner.linkUrl) {
+                  router.push({
+                    pathname: '/web',
+                    params: { url: banner.linkUrl, title: banner.title },
+                  });
+                }
+              }}
             />
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.dailyColumns}>
-              {dailyColumns.map((column, columnIndex) => (
-                <YStack
-                  key={`daily-column-${columnIndex}`}
-                  width={contentWidth}
-                  backgroundColor={palette.card}
-                  borderRadius={20}
-                  borderWidth={StyleSheet.hairlineWidth}
-                  borderColor={palette.border}
-                  paddingVertical={6}
-                  paddingHorizontal={4}>
-                  {column.map((song, rowIndex) => {
-                    const index = columnIndex * DAILY_COLUMN_SIZE + rowIndex;
-                    return (
-                      <SongListItem
-                        key={`${song.hash}-${index}`}
-                        track={song}
-                        active={song.hash === activeHash}
-                        onPress={() => void playerActions.playTracks(homeData.dailySongs, index)}
-                        onMore={() => setActionTrack(song)}
-                      />
-                    );
-                  })}
-                </YStack>
-              ))}
-            </ScrollView>
           </YStack>
         ) : null}
 
-        {homeData.playlists.length ? (
-          <YStack gap={12}>
-            <SectionHeader title="推荐歌单" subtitle="此刻大家都在收藏" />
-            <XStack flexWrap="wrap" gap={14}>
-              {homeData.playlists.map((playlist) => (
-                <PlaylistCard
-                  key={playlist.gid}
-                  title={playlist.title}
-                  coverUrl={playlist.coverUrl}
-                  playCountText={playlist.playCountText}
-                  width={playlistCardWidth}
-                  onPress={() =>
-                    router.push({
-                      pathname: '/playlist/[id]',
-                      params: {
-                        id: playlist.gid,
-                        name: playlist.title,
-                        cover: playlist.coverUrl ?? '',
-                      },
-                    })
-                  }
-                />
-              ))}
-            </XStack>
-          </YStack>
-        ) : null}
-
-        {homeData.rankCards.length ? (
-          <YStack gap={12}>
-            <SectionHeader title="排行榜" subtitle="现在大家都在听什么" />
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.rankList}>
-              {homeData.rankCards.map((card) => (
-                <RankCard
-                  key={card.id}
-                  title={card.title}
-                  coverUrl={card.coverUrl}
-                  songs={card.songs}
-                  activeHash={activeHash}
-                  onPressSong={(index) => void playerActions.playTracks(card.songs, index)}
-                  onPlayAll={() => void playerActions.playTracks(card.songs, 0)}
-                />
-              ))}
-            </ScrollView>
-          </YStack>
-        ) : null}
-
-        {homeData.newSongs.length ? (
-          <YStack gap={12}>
-            <SectionHeader
-              title="新歌速递"
-              subtitle="最新上架的好声音"
-              actionLabel="播放全部"
-              onAction={() => void playerActions.playTracks(homeData.newSongs, 0)}
-            />
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.songCardList}>
-              {homeData.newSongs.map((song, index) => (
-                <HomeSongCard
-                  key={`new-${song.hash}`}
-                  song={song}
-                  active={song.hash === activeHash}
-                  width={songCardWidth}
-                  onPress={() => void playerActions.playTracks(homeData.newSongs, index)}
-                  onMore={() => setActionTrack(song)}
-                />
-              ))}
-            </ScrollView>
-          </YStack>
-        ) : null}
+        <ContentRails data={rails} />
       </ScrollView>
 
       <TrackActionsSheet
@@ -451,28 +269,6 @@ export default function HomeScreen() {
         }}
         track={actionTrack}
       />
-    </View>
+    </YStack>
   );
 }
-
-const styles = StyleSheet.create({
-  content: {
-    alignSelf: 'center',
-    width: '100%',
-    maxWidth: MaxContentWidth,
-    paddingHorizontal: 16,
-    gap: 22,
-  },
-  rankList: {
-    gap: 14,
-    paddingRight: 4,
-  },
-  dailyColumns: {
-    gap: 12,
-    paddingRight: 4,
-  },
-  songCardList: {
-    gap: 12,
-    paddingRight: 4,
-  },
-});

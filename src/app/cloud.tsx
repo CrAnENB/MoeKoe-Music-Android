@@ -89,7 +89,6 @@ export default function CloudScreen() {
       title="我的云盘"
       subtitle={subtitle}
       coverUrl={null}
-      coverIcon="cloud"
       emptyText="云盘里还没有歌曲"
       loadPage={loadPage}
     />
