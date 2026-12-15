@@ -15,11 +15,11 @@ export function SectionHeader({ title, subtitle, actionLabel, onAction }: Sectio
   return (
     <XStack alignItems="flex-end" justifyContent="space-between" gap="$3">
       <YStack flex={1} gap={2}>
-        <Text color={palette.text} fontSize={20} fontWeight="700" letterSpacing={0.2}>
+        <Text color={palette.text} fontSize={18} fontWeight="700" letterSpacing={0}>
           {title}
         </Text>
         {subtitle ? (
-          <Text color={palette.textTertiary} fontSize={12.5}>
+          <Text color={palette.textSecondary} fontSize={12}>
             {subtitle}
           </Text>
         ) : null}

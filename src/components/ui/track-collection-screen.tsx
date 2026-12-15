@@ -14,7 +14,7 @@ import { MaxContentWidth } from '@/constants/theme';
 import { playCollection } from '@/features/player/play-collection';
 import { useHasTrack, usePlayer } from '@/features/player/store';
 import type { PlayerTrack } from '@/features/player/types';
-import { useIsDark, usePalette } from '@/hooks/use-palette';
+import { usePalette } from '@/hooks/use-palette';
 
 type TrackPage = {
   tracks: PlayerTrack[];
@@ -58,7 +58,6 @@ export function TrackCollectionScreen({
   loadPage,
 }: TrackCollectionScreenProps) {
   const palette = usePalette();
-  const isDark = useIsDark();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const hasTrack = useHasTrack();
@@ -160,11 +159,6 @@ export function TrackCollectionScreen({
 
   return (
     <View flex={1} backgroundColor={palette.background}>
-      <LinearGradient
-        colors={[isDark ? 'rgba(255, 126, 182, 0.16)' : 'rgba(255, 92, 158, 0.14)', 'transparent']}
-        style={styles.headerGlow}
-      />
-
       <FlatList
         data={state.tracks}
         keyExtractor={(item, index) => `${item.hash}-${index}`}
@@ -335,13 +329,6 @@ export function TrackCollectionScreen({
 }
 
 const styles = StyleSheet.create({
-  headerGlow: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 320,
-  },
   miniDock: {
     position: 'absolute',
     left: 16,

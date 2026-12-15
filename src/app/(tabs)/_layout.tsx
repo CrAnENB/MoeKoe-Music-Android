@@ -7,7 +7,7 @@ import { Text, YStack } from 'tamagui';
 
 import { MiniPlayer } from '@/components/ui/mini-player';
 import { TabBarHeight, TabBarSideMargin } from '@/constants/layout';
-import { useIsDark, usePalette } from '@/hooks/use-palette';
+import { usePalette } from '@/hooks/use-palette';
 
 type TabGlyph = 'home' | 'compass' | 'person';
 
@@ -35,7 +35,6 @@ function TabItem({
 
 export default function TabsLayout() {
   const palette = usePalette();
-  const isDark = useIsDark();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [keyboardVisible, setKeyboardVisible] = useState(false);
@@ -69,14 +68,10 @@ export default function TabsLayout() {
             right: 0,
             bottom: 0,
             height: barHeight,
-            borderTopWidth: 0,
+            borderTopWidth: StyleSheet.hairlineWidth,
+            borderTopColor: palette.border,
             backgroundColor: palette.barSurface,
-            shadowColor: palette.dockShadow,
-            shadowOffset: { width: 0, height: 10 },
-            shadowOpacity: isDark ? 0.45 : 0.12,
-            shadowRadius: 22,
-            elevation: 10,
-            paddingTop: 6,
+            paddingTop: 8,
             paddingBottom: insets.bottom,
           },
         }}>

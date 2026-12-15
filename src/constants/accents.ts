@@ -32,7 +32,7 @@ export function withAlpha(hex: string, alpha: number): `rgba(${string})` {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
-export type AccentPresetId = 'pink' | 'blue' | 'purple' | 'green' | 'cyan' | 'orange';
+export type AccentPresetId = 'slate' | 'blue' | 'purple' | 'green' | 'cyan' | 'orange';
 
 type AccentOverlay = Pick<
   AppPalette,
@@ -57,7 +57,7 @@ export type AccentPreset = {
 };
 
 export const ACCENT_PRESETS: readonly AccentPreset[] = [
-  { id: 'pink', label: '樱花粉', light: '#FF5C9E', dark: '#FF7EB6' },
+  { id: 'slate', label: '石墨蓝', light: '#2C6E8F', dark: '#6FB3D2' },
   { id: 'blue', label: '海空蓝', light: '#3D8BFF', dark: '#66A3FF' },
   { id: 'purple', label: '星紫', light: '#8B5CF6', dark: '#A37EF8' },
   { id: 'green', label: '薄荷绿', light: '#12B886', dark: '#44C79F' },
@@ -65,13 +65,13 @@ export const ACCENT_PRESETS: readonly AccentPreset[] = [
   { id: 'orange', label: '落日橙', light: '#FF7A45', dark: '#FF966C' },
 ];
 
-export const DEFAULT_ACCENT_ID: AccentPresetId = 'pink';
+export const DEFAULT_ACCENT_ID: AccentPresetId = 'slate';
 
 export function isAccentPresetId(value: unknown): value is AccentPresetId {
   return typeof value === 'string' && ACCENT_PRESETS.some((preset) => preset.id === value);
 }
 
-/** 派生系数用现有粉色手写值校准:对 #FF5C9E/#FF7EB6 输出精确或 Δ≤7 且均在非交互面上。 */
+/** 派生系数用默认石墨蓝手写值校准:对 #2C6E8F/#6FB3D2 输出在交互面上对比度达标。 */
 function buildAccentOverlay(preset: AccentPreset, scheme: SchemeName): AccentOverlay {
   const { light, dark } = preset;
   const shared = { gradientStart: tint(light, 0.3), gradientEnd: light as PaletteColor };

@@ -1,5 +1,4 @@
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { startTransition, useEffect, useRef, useState } from 'react';
 import { Alert, FlatList, Modal, StyleSheet, TextInput, View as RNView } from 'react-native';
@@ -16,7 +15,7 @@ import { libraryActions, useLibrary } from '@/features/library/store';
 import { fetchPlaylistTracks, type PlaylistInfo } from '@/features/playlist/playlist-api';
 import { playCollection } from '@/features/player/play-collection';
 import { useHasTrack, usePlayer } from '@/features/player/store';
-import { useIsDark, usePalette } from '@/hooks/use-palette';
+import { usePalette } from '@/hooks/use-palette';
 import type { PlayerTrack } from '@/features/player/types';
 
 type ScreenState = {
@@ -31,7 +30,6 @@ type ScreenState = {
 
 export default function PlaylistScreen() {
   const palette = usePalette();
-  const isDark = useIsDark();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const hasTrack = useHasTrack();
@@ -225,11 +223,6 @@ export default function PlaylistScreen() {
 
   return (
     <View flex={1} backgroundColor={palette.background}>
-      <LinearGradient
-        colors={[isDark ? 'rgba(255, 126, 182, 0.16)' : 'rgba(255, 92, 158, 0.14)', 'transparent']}
-        style={styles.headerGlow}
-      />
-
       <FlatList
         data={state.tracks}
         keyExtractor={(item, index) => `${item.hash}-${index}`}
@@ -533,13 +526,6 @@ export default function PlaylistScreen() {
 }
 
 const styles = StyleSheet.create({
-  headerGlow: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 320,
-  },
   miniDock: {
     position: 'absolute',
     left: 16,

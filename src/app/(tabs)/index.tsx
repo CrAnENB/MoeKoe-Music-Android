@@ -57,7 +57,7 @@ function HomeSongCard({
       width={width}
       gap={8}
       padding={8}
-      borderRadius={18}
+      borderRadius={12}
       backgroundColor={active ? palette.accentSoft : palette.card}
       borderWidth={StyleSheet.hairlineWidth}
       borderColor={active ? palette.accentBorder : palette.border}
@@ -65,7 +65,7 @@ function HomeSongCard({
       pressStyle={{ opacity: 0.75, scale: 0.98 }}
       onPress={onPress}>
       <View>
-        <Artwork uri={song.coverUrl} radius={14} />
+        <Artwork uri={song.coverUrl} radius={9} />
         <XStack
           position="absolute"
           right={7}

@@ -31,7 +31,7 @@ export const PlaylistCard = memo(function PlaylistCard({
       pressStyle={{ opacity: 0.75, scale: 0.98 }}
       onPress={onPress}>
       <View>
-        <Artwork uri={coverUrl} radius={18} />
+        <Artwork uri={coverUrl} radius={12} />
         {playCountText ? (
           <XStack
             position="absolute"

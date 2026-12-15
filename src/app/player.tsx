@@ -78,12 +78,12 @@ function SpinningDisc({ coverUrl, playing, size }: { coverUrl: string | null; pl
       borderRadius={size / 2}
       alignItems="center"
       justifyContent="center"
-      backgroundColor={isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(255, 255, 255, 0.75)'}
+      backgroundColor={isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(255, 255, 255, 0.6)'}
       shadowColor="#000000"
-      shadowOffset={{ width: 0, height: 18 }}
-      shadowOpacity={isDark ? 0.5 : 0.18}
-      shadowRadius={30}
-      elevation={16}>
+      shadowOffset={{ width: 0, height: 10 }}
+      shadowOpacity={isDark ? 0.32 : 0.12}
+      shadowRadius={20}
+      elevation={8}>
       <Animated.View style={spinStyle}>
         <Artwork uri={coverUrl} size={size - 26} circle />
       </Animated.View>
