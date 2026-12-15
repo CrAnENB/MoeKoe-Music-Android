@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T02:20:17.041Z",
+  "title": "Design System: MoeKoe Music",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "石墨蓝",
+        "canonical": "#2C6E8F"
+      },
+      "primary-dark": {
+        "role": "primary",
+        "displayName": "石墨蓝（深色态）",
+        "canonical": "#6FB3D2"
+      },
+      "bg-light": {
+        "role": "neutral",
+        "displayName": "冷灰底（浅）",
+        "canonical": "#F4F6F8"
+      },
+      "bg-dark": {
+        "role": "neutral",
+        "displayName": "石墨底（深）",
+        "canonical": "#101419"
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "分区标题",
+        "purpose": "SectionHeader 等分区标题。"
+      },
+      "track-title": {
+        "displayName": "曲目名",
+        "purpose": "列表与详情页曲目名。"
+      }
+    },
+    "shadows": [
+      {
+        "name": "cover",
+        "value": "0 10px 20px rgba(0,0,0,0.12)",
+        "purpose": "仅全屏播放页封面；其余层级用描边。"
+      }
+    ],
+    "motion": [
+      {
+        "name": "quickest",
+        "value": "80ms linear",
+        "purpose": "按压与透明度反馈。"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "680px"
+      },
+      {
+        "name": "maxContent",
+        "value": "800px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Song Row",
+      "kind": "card",
+      "refersTo": "song-row",
+      "description": "列表中的曲目行，激活态用强调色软底。",
+      "html": "<div class=\"song-row\">Track</div>",
+      "css": ".song-row{border-radius:12px;padding:10px 16px}.song-row[data-active=true]{background:rgba(44,110,143,.10)}"
+    },
+    {
+      "name": "Tab Bar",
+      "kind": "nav",
+      "refersTo": "tab-bar",
+      "description": "底部三 Tab，1px 描边替代投影。",
+      "html": "<nav class=\"tab-bar\">Home</nav>",
+      "css": ".tab-bar{border-top:1px solid rgba(20,32,48,.08);background:#fff}"
+    }
+  ],
+  "narrative": {
+    "northStar": "安静的操作台",
+    "overview": "音乐播放器的界面是一套安静的操作台——封面、歌名、歌手、进度是主体，控件只在需要时出现。中性冷灰基底承载内容，单一冷色强调只标记当前状态与主操作。",
+    "keyCharacteristics": [
+      "中性冷灰 + 单一强调色",
+      "1px 描边表达层级",
+      "字重字号拉开层级",
+      "6 预设强调色可切换"
+    ],
+    "rules": [
+      {
+        "section": "Colors",
+        "body": "UI 一律通过 usePalette() 取色，禁止硬编码品牌色。"
+      },
+      {
+        "section": "Shapes",
+        "body": "圆角四档 8/12/16/999，不自造数值。"
+      }
+    ],
+    "do": [
+      "用底色差与描边分层",
+      "保持歌名歌手可读",
+      "遵守对比度 ≥4.5:1"
+    ],
+    "dont": [
+      "彩色光晕与大投影",
+      "渐变文字",
+      "标题上方 kicker",
+      "Emoji 当图标"
+    ]
+  }
+}
