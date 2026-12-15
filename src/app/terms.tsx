@@ -108,7 +108,7 @@ export default function TermsScreen() {
                 <SizableText fontSize={15} fontWeight="700">
                   {section.heading}
                 </SizableText>
-                <SizableText color="color-10" fontSize={13.5} lineHeight={22}>
+                <SizableText color="color-10" fontSize={13.5}>
                   {section.body}
                 </SizableText>
               </YStack>

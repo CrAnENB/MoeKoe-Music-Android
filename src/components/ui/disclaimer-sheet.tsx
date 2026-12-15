@@ -60,14 +60,13 @@ export function DisclaimerSheet({
                 <SizableText
                   color="accent-background"
                   fontSize={14}
-                  fontWeight="700"
-                  lineHeight={21}>
+                  fontWeight="700">
                   {headline}
                 </SizableText>
               ) : null}
               <YStack gap="3">
                 {DISCLAIMER_LINES.map((content) => (
-                  <SizableText key={content} color="color-10" fontSize={13} lineHeight={20}>
+                  <SizableText key={content} color="color-10" fontSize={13}>
                     {content}
                   </SizableText>
                 ))}

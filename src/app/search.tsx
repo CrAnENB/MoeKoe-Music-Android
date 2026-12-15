@@ -161,7 +161,7 @@ function MvCard({ item, width, onPress }: { item: SearchMv; width: number; onPre
         </View>
       </View>
       <YStack gap="0-5" px="0-5">
-        <SizableText fontSize={12.5} fontWeight="600" lineHeight={17} numberOfLines={2}>
+        <SizableText fontSize={12.5} fontWeight="600" numberOfLines={2}>
           {item.name}
         </SizableText>
         <SizableText color="color-9" fontSize={11} numberOfLines={1}>
@@ -815,7 +815,7 @@ export default function SearchScreen() {
             ) : (
               <YStack flex={1} items="center" justify="center" gap="3-5" px="8">
                 <LockIcon size={38} color="color-9" />
-                <SizableText color="color-9" fontSize={13.5} text="center" lineHeight={20}>
+                <SizableText color="color-9" fontSize={13.5} text="center">
                   酷狗概念版的搜索需要登录后才能获取结果，请先登录
                 </SizableText>
                 <Button

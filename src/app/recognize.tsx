@@ -464,8 +464,7 @@ export default function RecognizeScreen() {
             <SizableText
               color={status === 'failed' ? palette.danger : 'color-10'}
               fontSize={14.5}
-              text="center"
-              lineHeight={21}>
+              text="center">
               {statusText}
             </SizableText>
 
@@ -514,7 +513,7 @@ export default function RecognizeScreen() {
                   重新识别
                 </SizableText>
               ) : (
-                <SizableText color="color-9" fontSize={12.5} text="center" lineHeight={19}>
+                <SizableText color="color-9" fontSize={12.5} text="center">
                   {recording
                     ? `最长录制 ${RECOGNIZE_MAX_SECONDS} 秒，可点击提前结束`
                     : '识别外放中的歌曲，人声哼唱可能无法识别'}

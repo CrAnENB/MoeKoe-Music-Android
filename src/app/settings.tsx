@@ -223,7 +223,7 @@ export default function SettingsScreen() {
                 onSwitchChange={(next) => settingsActions.setAutoNext(next)}
               />
             </SettingsGroup>
-            <SizableText color="color-9" fontSize={11.5} lineHeight={17} px="1">
+            <SizableText color="color-9" fontSize={11.5} px="1">
               无损及以上音质占用流量更多，部分歌曲受账号权限限制；不可用时自动降级。
               开启「仅 Wi-Fi 播放」后，移动网络下点歌不会自动起播。
             </SizableText>

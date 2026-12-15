@@ -47,7 +47,7 @@ export default function CloudScreen() {
           <SizableText fontSize={15} fontWeight="600">
             请先登录
           </SizableText>
-          <SizableText color="color-9" fontSize={12.5} text="center" lineHeight={19}>
+          <SizableText color="color-9" fontSize={12.5} text="center">
             登录后可查看酷狗云盘里的歌曲与剩余空间
           </SizableText>
           <Button

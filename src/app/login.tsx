@@ -381,7 +381,7 @@ function TencentCaptchaModal({
               <SizableText fontSize={16} fontWeight="700">
                 滑块验证未完成
               </SizableText>
-              <SizableText color="color-9" fontSize={12.5} text="center" lineHeight={18}>
+              <SizableText color="color-9" fontSize={12.5} text="center">
                 请重新打开验证码后继续验证
               </SizableText>
             </YStack>
@@ -1352,7 +1352,7 @@ export default function LoginScreen() {
           </XStack>
 
           <YStack flex={1} justify="flex-end" items="center" mt="7">
-            <SizableText color="color-9" fontSize={11} text="center" lineHeight={17}>
+            <SizableText color="color-9" fontSize={11} text="center">
               登录凭证仅保存在本机安全存储，用于同步你的酷狗账号数据
             </SizableText>
           </YStack>

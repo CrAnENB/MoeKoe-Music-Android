@@ -75,7 +75,7 @@ function PluginCard({ plugin }: { plugin: MarketPlugin }) {
               </XStack>
             ) : null}
           </XStack>
-          <SizableText color="color-10" fontSize={12.5} lineHeight={18} numberOfLines={3}>
+          <SizableText color="color-10" fontSize={12.5} numberOfLines={3}>
             {plugin.description || '暂无描述'}
           </SizableText>
         </YStack>
@@ -255,7 +255,7 @@ export default function PluginsScreen() {
             官网市场
           </SizableText>
         </XStack>
-        <SizableText color="color-9" fontSize={11.5} lineHeight={17} pb="3">
+        <SizableText color="color-9" fontSize={11.5} pb="3">
           插件运行在桌面客户端；手机端提供浏览与下载，下载后请在电脑端安装。
         </SizableText>
 
