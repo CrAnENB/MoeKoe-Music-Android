@@ -133,6 +133,11 @@ function itemKey(item: ListItem): string {
   return item.id;
 }
 
+/** 联合类型收窄：单曲结果才有 title 字段（MV 是 name/singer）。 */
+function isPlayerTrack(item: ListItem): item is PlayerTrack {
+  return 'title' in item && 'hash' in item;
+}
+
 /** MV 卡片：16:9 封面 + 时长角标 + 标题 + 歌手。 */
 function MvCard({ item, width, onPress }: { item: SearchMv; width: number; onPress: () => void }) {
   return (
@@ -385,7 +390,8 @@ export default function SearchScreen() {
       });
     } catch {
       if (searchId === searchIdRef.current) {
-        setResults((current) => ({ ...current, loadingMore: false, hasMore: false }));
+        // 单次失败允许再次触底重试：只清 loadingMore，不把 hasMore 永久置 false
+        setResults((current) => ({ ...current, loadingMore: false }));
       }
     }
   }
@@ -454,8 +460,12 @@ export default function SearchScreen() {
 
   /** 从第 index 首开始播放整个“单曲”搜索结果：先播已加载的，后台补齐剩余分页。 */
   function playSongsFrom(index: number) {
+    if (results.tab !== 'song') {
+      return;
+    }
+    const tracks = results.items.filter(isPlayerTrack);
     void playCollection({
-      tracks: results.items as PlayerTrack[],
+      tracks,
       startIndex: index,
       loadedPage: results.page,
       hasMore: results.hasMore,
@@ -620,7 +630,10 @@ export default function SearchScreen() {
 
   function renderGridItem(item: ListItem, index: number) {
     if (results.tab === 'song') {
-      const song = item as PlayerTrack;
+      if (!isPlayerTrack(item)) {
+        return null;
+      }
+      const song = item;
       return (
         <MediaListItem
           title={song.title}

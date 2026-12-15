@@ -6,7 +6,9 @@
 use std::io::Read;
 use std::process::ExitCode;
 
-use moekoe_core::{api_parse, crypto, format, history, lyrics, playlist, quality, sign, web_url};
+use moekoe_core::{
+    api_parse, crypto, format, history, js, lyrics, playlist, quality, sign, web_url,
+};
 use serde_json::{json, Value};
 
 fn arg(args: &[Value], index: usize) -> Result<&Value, String> {
@@ -50,6 +52,21 @@ fn arg_vec<T: serde::de::DeserializeOwned>(args: &[Value], index: usize) -> Resu
 
 fn dispatch(name: &str, args: &[Value]) -> Result<Value, String> {
     match name {
+        "js.trim" => Ok(Value::String(js::js_trim(arg_str(args, 0)?).to_string())),
+        "js.number" => Ok(js::number_to_json(js::js_number(arg(args, 0)?))),
+        "js.numberString" => Ok(Value::String(js::js_number_string(arg_f64(args, 0)?))),
+        "js.toFixed" => {
+            let digits = arg(args, 1)?
+                .as_u64()
+                .ok_or_else(|| "argument 1 must be a non-negative integer".to_string())?
+                as usize;
+            if digits > 100 {
+                return Err("argument 1 must be between 0 and 100".to_string());
+            }
+            Ok(Value::String(js::js_to_fixed(arg_f64(args, 0)?, digits)))
+        }
+        "js.jsonStringify" => Ok(Value::String(js::json_stringify(arg(args, 0)?))),
+
         "format.sizedImage" => {
             let url = arg_opt_str(args, 0)?;
             let size = arg_f64(args, 1)?;
@@ -60,9 +77,7 @@ fn dispatch(name: &str, args: &[Value]) -> Result<Value, String> {
         }
         "format.normalizeDurationMs" => Ok(json!(format::normalize_duration_ms(arg(args, 0)?))),
         "format.formatClock" => Ok(Value::String(format::format_clock(arg_f64(args, 0)?))),
-        "format.formatPlayCount" => {
-            Ok(Value::String(format::format_play_count(arg(args, 0)?)))
-        }
+        "format.formatPlayCount" => Ok(Value::String(format::format_play_count(arg(args, 0)?))),
         "format.splitArtistTitle" => {
             let (artist, title) = format::split_artist_title(arg_str(args, 0)?);
             Ok(json!({ "artist": artist, "title": title }))
@@ -72,12 +87,10 @@ fn dispatch(name: &str, args: &[Value]) -> Result<Value, String> {
         "apiParse.pickText" => Ok(Value::String(api_parse::pick_text(args))),
         "apiParse.pickStringLike" => Ok(Value::String(api_parse::pick_string_like(args))),
         "apiParse.pickNumber" => Ok(json!(api_parse::pick_number(args))),
-        "apiParse.detectAudioQuality" => {
-            Ok(match api_parse::detect_audio_quality(arg(args, 0)?) {
-                Some(quality) => json!(quality),
-                None => Value::Null,
-            })
-        }
+        "apiParse.detectAudioQuality" => Ok(match api_parse::detect_audio_quality(arg(args, 0)?) {
+            Some(quality) => json!(quality),
+            None => Value::Null,
+        }),
 
         "webUrl.readHost" => Ok(Value::String(web_url::read_host(arg_str(args, 0)?))),
         "webUrl.isTrustedUrl" => Ok(Value::Bool(web_url::is_trusted_url(arg_str(args, 0)?))),
@@ -102,9 +115,7 @@ fn dispatch(name: &str, args: &[Value]) -> Result<Value, String> {
             )))
         }
 
-        "history.search.read" => Ok(json!(history::search_history_read(arg_opt_str(
-            args, 0
-        )?))),
+        "history.search.read" => Ok(json!(history::search_history_read(arg_opt_str(args, 0)?))),
         "history.search.add" => {
             let current: Vec<String> = arg_vec(args, 0)?;
             Ok(json!(history::search_history_add(
@@ -137,12 +148,19 @@ fn dispatch(name: &str, args: &[Value]) -> Result<Value, String> {
             arg_opt_str(args, 1)?,
             arg_bool(args, 2)?,
         ))),
+        "sign.signatureAndroidParamsBytes" => {
+            Ok(Value::String(sign::signature_android_params_bytes(
+                arg(args, 0)?,
+                &arg_vec::<u8>(args, 1)?,
+                arg_bool(args, 2)?,
+            )))
+        }
         "sign.signatureConceptAndroidParams" => Ok(Value::String(
             sign::signature_concept_android_params(arg(args, 0)?, arg_opt_str(args, 1)?),
         )),
-        "sign.signatureRegisterParams" => Ok(Value::String(sign::signature_register_params(
-            arg(args, 0)?,
-        ))),
+        "sign.signatureRegisterParams" => Ok(Value::String(sign::signature_register_params(arg(
+            args, 0,
+        )?))),
         "sign.signParams" => Ok(Value::String(sign::sign_params(
             arg(args, 0)?,
             arg_opt_str(args, 1)?,
@@ -188,6 +206,38 @@ fn dispatch(name: &str, args: &[Value]) -> Result<Value, String> {
         "crypto.decodeLyrics" => Ok(Value::String(crypto::decode_lyrics(arg_str(args, 0)?))),
         "crypto.calculateMid" => Ok(Value::String(crypto::calculate_mid(arg_str(args, 0)?))),
         "crypto.isUUIDv4" => Ok(Value::Bool(crypto::is_uuid_v4(arg_str(args, 0)?))),
+        "crypto.rsaEncrypt" => Ok(Value::String(crypto::crypto_rsa_encrypt(
+            arg(args, 0)?,
+            arg_opt_str(args, 1)?,
+            arg_bool(args, 2)?,
+        )?)),
+        "crypto.rsaEncrypt2" => Ok(Value::String(crypto::rsa_encrypt2(
+            arg(args, 0)?,
+            arg_bool(args, 1)?,
+        )?)),
+        "crypto.playlistAesEncrypt" => Ok(crypto::playlist_aes_encrypt(arg(args, 0)?)?),
+        "crypto.randomString" => {
+            let len = match args.first() {
+                Some(value) => value
+                    .as_u64()
+                    .ok_or_else(|| "argument 0 must be a non-negative integer".to_string())?
+                    as usize,
+                None => 16,
+            };
+            Ok(Value::String(crypto::random_string(len)?))
+        }
+        "crypto.randomNumber" => {
+            let len = match args.first() {
+                Some(value) => value
+                    .as_u64()
+                    .ok_or_else(|| "argument 0 must be a non-negative integer".to_string())?
+                    as usize,
+                None => 16,
+            };
+            Ok(Value::String(crypto::random_number(len)?))
+        }
+        "crypto.getGuid" => Ok(Value::String(crypto::get_guid()?)),
+        "crypto.generateWebGLHash" => Ok(Value::String(crypto::generate_webgl_hash()?)),
 
         other => Err(format!("unknown function: {other}")),
     }

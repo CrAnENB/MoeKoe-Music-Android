@@ -175,22 +175,38 @@ mod tests {
         assert_eq!(
             lines,
             vec![
-                LyricLine { time_ms: 500.0, text: "世界".to_string() },
-                LyricLine { time_ms: 1000.0, text: "你好".to_string() },
+                LyricLine {
+                    time_ms: 500.0,
+                    text: "世界".to_string()
+                },
+                LyricLine {
+                    time_ms: 1000.0,
+                    text: "你好".to_string()
+                },
             ]
         );
     }
 
     #[test]
     fn parses_lrc_with_multiple_stamps_and_offset() {
-        let content = "[offset:500]\n[00:01.50]第一句\n[00:02][00:03.5]重复句\n[00:04]   \n[ti:标题]";
+        let content =
+            "[offset:500]\n[00:01.50]第一句\n[00:02][00:03.5]重复句\n[00:04]   \n[ti:标题]";
         let lines = parse_lrc(content);
         assert_eq!(
             lines,
             vec![
-                LyricLine { time_ms: 2000.0, text: "第一句".to_string() },
-                LyricLine { time_ms: 2500.0, text: "重复句".to_string() },
-                LyricLine { time_ms: 4000.0, text: "重复句".to_string() },
+                LyricLine {
+                    time_ms: 2000.0,
+                    text: "第一句".to_string()
+                },
+                LyricLine {
+                    time_ms: 2500.0,
+                    text: "重复句".to_string()
+                },
+                LyricLine {
+                    time_ms: 4000.0,
+                    text: "重复句".to_string()
+                },
             ]
         );
     }
@@ -198,15 +214,30 @@ mod tests {
     #[test]
     fn negative_offset_clamps_to_zero() {
         let lines = parse_lrc("[offset:-5000]\n[00:01]早");
-        assert_eq!(lines, vec![LyricLine { time_ms: 0.0, text: "早".to_string() }]);
+        assert_eq!(
+            lines,
+            vec![LyricLine {
+                time_ms: 0.0,
+                text: "早".to_string()
+            }]
+        );
     }
 
     #[test]
     fn finds_active_line_by_position() {
         let lines = vec![
-            LyricLine { time_ms: 1000.0, text: "a".into() },
-            LyricLine { time_ms: 2000.0, text: "b".into() },
-            LyricLine { time_ms: 3000.0, text: "c".into() },
+            LyricLine {
+                time_ms: 1000.0,
+                text: "a".into(),
+            },
+            LyricLine {
+                time_ms: 2000.0,
+                text: "b".into(),
+            },
+            LyricLine {
+                time_ms: 3000.0,
+                text: "c".into(),
+            },
         ];
         assert_eq!(find_active_lyric_index(&lines, 999.0), -1);
         assert_eq!(find_active_lyric_index(&lines, 1000.0), 0);

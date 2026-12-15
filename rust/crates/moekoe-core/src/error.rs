@@ -12,6 +12,14 @@ pub enum CoreError {
     UnsupportedKeyLength(usize),
     #[error("crypto error: {0}")]
     Crypto(String),
+    #[error("invalid RSA public key")]
+    InvalidPublicKey,
+    #[error("Data length exceeds key size")]
+    DataTooLong,
+    #[error("message too long for RSA key size")]
+    MessageTooLong,
+    #[error("random source unavailable: {0}")]
+    Random(String),
 }
 
 impl From<CoreError> for String {

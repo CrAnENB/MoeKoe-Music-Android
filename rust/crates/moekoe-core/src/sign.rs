@@ -55,6 +55,18 @@ pub fn signature_android_params(params: &Value, data: Option<&str>, is_lite: boo
     md5_hex(format!("{salt}{params_string}{data}{salt}").as_bytes())
 }
 
+/// `signatureAndroidParams(params, Buffer)`：请求体为原始字节时直接按字节参与 MD5。
+pub fn signature_android_params_bytes(params: &Value, data: &[u8], is_lite: bool) -> String {
+    let salt = if is_lite { CONCEPT_SALT } else { ANDROID_SALT };
+    let params_string = sorted_param_string(params, android_param_value);
+    let mut input = Vec::with_capacity(salt.len() * 2 + params_string.len() + data.len());
+    input.extend_from_slice(salt.as_bytes());
+    input.extend_from_slice(params_string.as_bytes());
+    input.extend_from_slice(data);
+    input.extend_from_slice(salt.as_bytes());
+    md5_hex(&input)
+}
+
 /// 概念版固定盐签名（发现页卡片族 / youth 端点族专用）。
 pub fn signature_concept_android_params(params: &Value, data: Option<&str>) -> String {
     let params_string = sorted_param_string(params, android_param_value);
@@ -221,6 +233,20 @@ mod tests {
         let params = json!({"a": "1"});
         assert_eq!(
             signature_android_params(&params, None, false),
+            signature_android_params(&params, Some(""), false)
+        );
+    }
+
+    #[test]
+    fn android_params_accept_raw_bytes() {
+        // 与 helper.signatureAndroidParams({a:'1',b:'2'}, Buffer.from('体数据abc')) 一致。
+        let params = json!({"a": "1", "b": "2"});
+        assert_eq!(
+            signature_android_params_bytes(&params, "体数据abc".as_bytes(), false),
+            "0adfe637cde97f1ac9ab8d4d3c7de6ad"
+        );
+        assert_eq!(
+            signature_android_params_bytes(&params, b"", false),
             signature_android_params(&params, Some(""), false)
         );
     }

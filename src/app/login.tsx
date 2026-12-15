@@ -68,7 +68,6 @@ type TencentCaptchaResult = {
 
 type TencentCaptchaMessage =
   | ({ type: 'success' } & TencentCaptchaResult)
-  | { type: 'ready' }
   | { type: 'cancel'; ret?: number }
   | { type: 'error'; message?: string };
 
@@ -209,7 +208,6 @@ function buildTencentCaptchaHtml(appId: string) {
             { type: '', showHeader: false }
           );
 
-          post({ type: 'ready' });
           captcha.show();
         } catch (error) {
           fail(error && error.message ? error.message : '腾讯验证码打开失败');

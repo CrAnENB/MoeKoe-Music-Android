@@ -97,19 +97,40 @@ mod tests {
 
     #[test]
     fn pickers_follow_js_precedence() {
-        assert_eq!(pick_text(&[json!(""), json!("  "), json!(" x "), json!("y")]), "x");
-        assert_eq!(pick_string_like(&[json!(""), json!(0), json!(12), json!("y")]), "12");
+        assert_eq!(
+            pick_text(&[json!(""), json!("  "), json!(" x "), json!("y")]),
+            "x"
+        );
+        assert_eq!(
+            pick_string_like(&[json!(""), json!(0), json!(12), json!("y")]),
+            "12"
+        );
         assert_eq!(pick_number(&[json!("abc"), json!(" 7.5 "), json!(9)]), 7.5);
         assert_eq!(pick_number(&[json!(null), json!(true), json!({})]), 0.0);
     }
 
     #[test]
     fn detect_audio_quality_covers_goods_and_hash_fields() {
-        assert_eq!(detect_audio_quality(&json!({"relate_goods": [1, 2, 3]})), Some("sq"));
-        assert_eq!(detect_audio_quality(&json!({"relate_goods": [1, 2]})), Some("hq"));
-        assert_eq!(detect_audio_quality(&json!({"SQFileHash": "abc"})), Some("sq"));
-        assert_eq!(detect_audio_quality(&json!({"hash_320": "abc"})), Some("hq"));
-        assert_eq!(detect_audio_quality(&json!({"relate_goods": [1], "HQFileHash": " "})), None);
+        assert_eq!(
+            detect_audio_quality(&json!({"relate_goods": [1, 2, 3]})),
+            Some("sq")
+        );
+        assert_eq!(
+            detect_audio_quality(&json!({"relate_goods": [1, 2]})),
+            Some("hq")
+        );
+        assert_eq!(
+            detect_audio_quality(&json!({"SQFileHash": "abc"})),
+            Some("sq")
+        );
+        assert_eq!(
+            detect_audio_quality(&json!({"hash_320": "abc"})),
+            Some("hq")
+        );
+        assert_eq!(
+            detect_audio_quality(&json!({"relate_goods": [1], "HQFileHash": " "})),
+            None
+        );
         assert_eq!(detect_audio_quality(&json!({})), None);
     }
 }

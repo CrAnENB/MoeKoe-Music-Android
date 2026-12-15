@@ -1,5 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { H2, SizableText, View, YStack } from 'tamagui';
@@ -80,8 +79,9 @@ const PRIVACY_POLICY: { heading: string; body: string }[] = [
 
 export default function TermsScreen() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const params = useLocalSearchParams<{ type?: string }>();
-  const [doc, setDoc] = useState<DocType>(params.type === 'privacy' ? 'privacy' : 'user');
+  const doc: DocType = params.type === 'privacy' ? 'privacy' : 'user';
 
   const sections = doc === 'privacy' ? PRIVACY_POLICY : USER_TERMS;
 
@@ -99,7 +99,7 @@ export default function TermsScreen() {
           <SegmentedControl
             options={DOC_OPTIONS}
             value={doc}
-            onChange={(value) => setDoc(value === 'privacy' ? 'privacy' : 'user')}
+            onChange={(value) => router.setParams({ type: value })}
           />
 
           <YStack bg="color-2" rounded="2xl" p="4" gap="4">

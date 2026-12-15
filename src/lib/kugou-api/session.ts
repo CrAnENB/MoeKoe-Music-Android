@@ -95,8 +95,9 @@ export async function mergeSessionCookies(cookieHeaders: string[] = []): Promise
 }
 
 export async function clearSession(): Promise<void> {
+  // 先清持久化再清内存：若删除失败则保持内存状态与磁盘一致，避免界面已登出但重启后仍带旧凭证
+  await clearStoredApiState();
   sessionState = {};
   hydrated = true;
   hydrationPromise = null;
-  await clearStoredApiState();
 }

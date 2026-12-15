@@ -161,7 +161,10 @@ mod tests {
         assert_eq!(search_history_read(None), Vec::<String>::new());
         assert_eq!(search_history_read(Some("")), Vec::<String>::new());
         assert_eq!(search_history_read(Some("{oops")), Vec::<String>::new());
-        assert_eq!(search_history_read(Some(r#"{"a":1}"#)), Vec::<String>::new());
+        assert_eq!(
+            search_history_read(Some(r#"{"a":1}"#)),
+            Vec::<String>::new()
+        );
         assert_eq!(
             search_history_read(Some(r#"["jay","",1,null,"晴天"]"#)),
             vec!["jay".to_string(), "晴天".to_string()]
@@ -229,8 +232,14 @@ mod tests {
         assert_eq!(next[0]["hash"], "h2");
         assert_eq!(next[1]["hash"], "h1");
 
-        assert_eq!(play_history_record(&current, &json!({"hash":"","title":"x"})), current);
-        assert_eq!(play_history_record(&current, &json!({"hash":"h9"})), current);
+        assert_eq!(
+            play_history_record(&current, &json!({"hash":"","title":"x"})),
+            current
+        );
+        assert_eq!(
+            play_history_record(&current, &json!({"hash":"h9"})),
+            current
+        );
 
         let many: Vec<Value> = (0..50)
             .map(|index| json!({"hash": format!("h{index}"), "title": "t"}))

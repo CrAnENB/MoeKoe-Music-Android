@@ -75,6 +75,8 @@ export default function RecognizeScreen() {
   const capturingRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const secondsRef = useRef(0);
+  // 权限请求是异步的，期间 status 仍为 idle/failed，用同步锁防止连点重复 start
+  const startingRef = useRef(false);
   // 每次开始识别自增；reset 也自增使晚到的旧结果失效
   const recognizeSeqRef = useRef(0);
 
@@ -93,10 +95,12 @@ export default function RecognizeScreen() {
     },
   });
   const streamRef = useRef(stream);
-  streamRef.current = stream;
+  useEffect(() => {
+    streamRef.current = stream;
+  }, [stream]);
 
-  const pulse = useRef(new Animated.Value(0)).current;
-  const ripple = useRef(new Animated.Value(0)).current;
+  const [pulse] = useState(() => new Animated.Value(0));
+  const [ripple] = useState(() => new Animated.Value(0));
 
   const recording = status === 'recording';
   const busy = status === 'recording' || status === 'recognizing';
@@ -163,56 +167,60 @@ export default function RecognizeScreen() {
   }
 
   async function startRecording() {
-    if (busy) {
+    if (busy || startingRef.current) {
       return;
     }
-
+    startingRef.current = true;
     try {
-      let permission = await getRecordingPermissionsAsync();
-      if (!permission.granted) {
-        permission = await requestRecordingPermissionsAsync();
-      }
-      if (!permission.granted) {
+      try {
+        let permission = await getRecordingPermissionsAsync();
+        if (!permission.granted) {
+          permission = await requestRecordingPermissionsAsync();
+        }
+        if (!permission.granted) {
+          setStatus('failed');
+          setErrorMsg('需要麦克风权限才能识曲，请在系统设置中允许');
+          return;
+        }
+      } catch {
         setStatus('failed');
-        setErrorMsg('需要麦克风权限才能识曲，请在系统设置中允许');
+        setErrorMsg('无法获取麦克风权限');
         return;
       }
-    } catch {
-      setStatus('failed');
-      setErrorMsg('无法获取麦克风权限');
-      return;
-    }
 
-    // 录音时暂停自家播放，避免识别到正在播的歌
-    playerActions.pause();
+      // 录音时暂停自家播放，避免识别到正在播的歌
+      playerActions.pause();
 
-    chunksRef.current = [];
-    setMatches([]);
-    setSelectedIndex(0);
-    setErrorMsg('');
-    setSeconds(0);
+      chunksRef.current = [];
+      setMatches([]);
+      setSelectedIndex(0);
+      setErrorMsg('');
+      setSeconds(0);
 
-    try {
-      await setAudioModeAsync(RECORDING_AUDIO_MODE);
-      await stream.start();
-    } catch (error) {
-      void setAudioModeAsync(PLAYBACK_AUDIO_MODE).catch(() => undefined);
-      setStatus('failed');
-      setErrorMsg(error instanceof Error ? error.message : '无法启动录音');
-      return;
-    }
-
-    capturingRef.current = true;
-    setStatus('recording');
-    clearTimer();
-    secondsRef.current = 0;
-    timerRef.current = setInterval(() => {
-      secondsRef.current += 1;
-      setSeconds(secondsRef.current);
-      if (secondsRef.current >= RECOGNIZE_MAX_SECONDS) {
-        stopRecording();
+      try {
+        await setAudioModeAsync(RECORDING_AUDIO_MODE);
+        await stream.start();
+      } catch (error) {
+        void setAudioModeAsync(PLAYBACK_AUDIO_MODE).catch(() => undefined);
+        setStatus('failed');
+        setErrorMsg(error instanceof Error ? error.message : '无法启动录音');
+        return;
       }
-    }, 1000);
+
+      capturingRef.current = true;
+      setStatus('recording');
+      clearTimer();
+      secondsRef.current = 0;
+      timerRef.current = setInterval(() => {
+        secondsRef.current += 1;
+        setSeconds(secondsRef.current);
+        if (secondsRef.current >= RECOGNIZE_MAX_SECONDS) {
+          stopRecording();
+        }
+      }, 1000);
+    } finally {
+      startingRef.current = false;
+    }
   }
 
   function stopRecording() {

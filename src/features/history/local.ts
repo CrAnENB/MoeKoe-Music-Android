@@ -71,9 +71,5 @@ export async function recordPlayed(track: PlayerTrack): Promise<void> {
 }
 
 export async function clearPlayHistory(): Promise<void> {
-  try {
-    await SecureStore.deleteItemAsync(STORAGE_KEY);
-  } catch {
-    // 忽略
-  }
+  await SecureStore.deleteItemAsync(STORAGE_KEY);
 }

@@ -93,6 +93,19 @@ async function compare(label, jsRunner, rustFn, rustArgs) {
   }
 }
 
+/** 非确定性输出（随机/GUID 等）只校验形状与约束。 */
+async function check(label, runner) {
+  try {
+    await runner();
+    pass += 1;
+    console.log(`PASS  ${label}`);
+  } catch (error) {
+    fail += 1;
+    failures.push({ label, message: error.message });
+    console.log(`FAIL  ${label}\n      ${String(error.message).split('\n').slice(0, 8).join('\n      ')}`);
+  }
+}
+
 /** 用 typescript 转译 TS 源码成 CJS，在 vm 里按需注入 require mock。 */
 function loadTsModule(relativeFile, mocks = {}) {
   const file = path.join(ROOT, relativeFile);
@@ -150,6 +163,170 @@ function loadApiModule(relativeFile, overrides = {}) {
 }
 
 async function main() {
+  /* ───────────────────────── JS 隐式语义（rust js.rs） ───────────────────────── */
+  console.log('\n── js（JS 隐式语义对齐）──');
+
+  for (const value of [
+    '  abc  ',
+    '\uFEFF\u00A0abc\uFEFF',
+    '\u0085abc\u0085',
+    '\t\n\r\u2028\u2029abc\u3000',
+    '',
+    ' ',
+  ]) {
+    await compare(
+      `js.trim(${JSON.stringify(value)})`,
+      () => value.trim(),
+      'js.trim',
+      [value]
+    );
+  }
+
+  const numberInputs = [
+    '',
+    '  ',
+    '12.5',
+    '0x10',
+    '0XfF',
+    '0b11',
+    '0B101',
+    '0o10',
+    '0O7',
+    '-0x10',
+    '+0x10',
+    '0x',
+    '0b2',
+    'inf',
+    'Infinity',
+    '-Infinity',
+    '+Infinity',
+    'NaN',
+    '1e3',
+    '1E-2',
+    '.5',
+    '5.',
+    '+.5',
+    '-.5',
+    '1_000',
+    '  12  ',
+    '\uFEFF12',
+    '0x1fffffffffffffffff',
+    '1e400',
+    '-0',
+    0,
+    1.5,
+    -3,
+    true,
+    false,
+    null,
+    [],
+    [5],
+    [1, 2],
+    { a: 1 },
+  ];
+  for (const value of numberInputs) {
+    await compare(
+      `js.number(${JSON.stringify(value)})`,
+      () => {
+        const parsed = Number(value);
+        return Number.isFinite(parsed) ? parsed : null;
+      },
+      'js.number',
+      [value]
+    );
+  }
+
+  const numberValues = [
+    0,
+    -0,
+    1,
+    150,
+    0.1,
+    0.15,
+    1.25,
+    1e21,
+    1e-7,
+    1e-6,
+    123456789012345680000,
+    123.45,
+    1.2345678901234568e20,
+    5e-324,
+    1.7976931348623157e308,
+    -1e-7,
+    1e20,
+    9.999999999999999e20,
+    -123.456,
+  ];
+  for (const value of numberValues) {
+    await compare(
+      `js.numberString(${JSON.stringify(value)})`,
+      () => String(value),
+      'js.numberString',
+      [value]
+    );
+  }
+
+  const toFixedCases = [
+    [0.15, 1],
+    [1.25, 1],
+    [-1.25, 1],
+    [2.5, 0],
+    [1.005, 2],
+    [0.05, 1],
+    [-0.05, 1],
+    [-0.04, 1],
+    [9.99, 1],
+    [12345 / 10000, 1],
+    [1e21, 2],
+    [0, 2],
+    [123.456, 2],
+    [0.9999, 3],
+    [1.15, 1],
+    [2.675, 2],
+    [999.95, 1],
+    [-0.0, 1],
+    [0.1, 20],
+    [0.1, 100],
+    [1.25, 20],
+    [1e-7, 3],
+  ];
+  for (const [value, digits] of toFixedCases) {
+    await compare(
+      `js.toFixed(${value}, ${digits})`,
+      () => value.toFixed(digits),
+      'js.toFixed',
+      [value, digits]
+    );
+  }
+
+  const stringifyCases = [
+    null,
+    true,
+    false,
+    0,
+    -0,
+    1,
+    1.5,
+    1e21,
+    1e-7,
+    123456789012345680000,
+    'plain',
+    'line\nquote"slash\\tab\t',
+    '中文\u2028\u2029',
+    [1, 2.5, null, 'a'],
+    { a: 1, b: 0.15, c: 1e21, d: 1e-7, e: [1, 2.5] },
+    { b: 1, 2: 'two', a: 2, 1: 'one', '01': 'leading', '4294967295': 'max' },
+    { nested: { x: [true, null, { y: 'z' }] } },
+  ];
+  for (const value of stringifyCases) {
+    await compare(
+      `js.jsonStringify(${JSON.stringify(value).slice(0, 50)})`,
+      () => JSON.stringify(value),
+      'js.jsonStringify',
+      [value]
+    );
+  }
+
   /* ───────────────────────── format.ts ───────────────────────── */
   const fmt = loadTsModule('src/lib/format.ts');
   console.log('\n── format（src/lib/format.ts）──');
@@ -777,6 +954,23 @@ async function main() {
     );
   }
 
+  const rawSignData = [
+    Buffer.from('体数据abc', 'utf8'),
+    Buffer.alloc(0),
+    Buffer.from([0, 1, 2, 255]),
+  ];
+  const rawSignParams = { a: '1', b: '2', 键: '值', nested: { z: 1 } };
+  for (const bytes of rawSignData) {
+    for (const isLite of [false, true]) {
+      await compare(
+        `sign.signatureAndroidParamsBytes(${bytes.length}B, lite=${isLite})`,
+        () => withPlatform(isLite, () => helper.signatureAndroidParams(rawSignParams, bytes)),
+        'sign.signatureAndroidParamsBytes',
+        [rawSignParams, [...bytes], isLite]
+      );
+    }
+  }
+
   for (const [hash, mid, userid, appid, isLite] of [
     ['h', 'm', 0, 0, false],
     ['h', 'm', 123, 456, false],
@@ -844,6 +1038,24 @@ async function main() {
       () => cryptoJs.cryptoSha1(data),
       'crypto.sha1',
       [data]
+    );
+  }
+
+  const rsaInputs = ['hello', '', { a: 1, b: '中文' }, [1, 2, 3]];
+  for (const data of rsaInputs) {
+    for (const isLite of [false, true]) {
+      await compare(
+        `crypto.rsaEncrypt(${JSON.stringify(data).slice(0, 24)}, lite=${isLite})`,
+        () => withPlatform(isLite, () => cryptoJs.cryptoRSAEncrypt(data)),
+        'crypto.rsaEncrypt',
+        [data, null, isLite]
+      );
+    }
+    await compare(
+      `crypto.rsaEncrypt(${JSON.stringify(data).slice(0, 24)}, 显式标准公钥)`,
+      () => withPlatform(true, () => cryptoJs.cryptoRSAEncrypt(data, cryptoJs.publicRasKey)),
+      'crypto.rsaEncrypt',
+      [data, cryptoJs.publicRasKey, true]
     );
   }
 
@@ -977,6 +1189,66 @@ async function main() {
       [input]
     );
   }
+
+  for (const isLite of [false, true]) {
+    await check(`crypto.rsaEncrypt2('hello', lite=${isLite}) 形状与长度`, () => {
+      const jsCipher = withPlatform(isLite, () => cryptoJs.rsaEncrypt2('hello'));
+      const rustCipher = rustCall('crypto.rsaEncrypt2', ['hello', isLite]);
+      assert.equal(typeof rustCipher, 'string');
+      assert.equal(rustCipher.length, jsCipher.length);
+      assert.match(rustCipher, /^[0-9a-f]+$/);
+      assert.notEqual(rustCipher, jsCipher);
+      assert.notEqual(rustCipher, rustCall('crypto.rsaEncrypt', ['hello', null, isLite]));
+    });
+  }
+
+  for (const len of [0, 8, 16, 32]) {
+    await check(`crypto.randomString(${len}) 字符集与长度`, () => {
+      const jsText = utilJs.randomString(len);
+      const rustText = rustCall('crypto.randomString', [len]);
+      assert.equal(rustText.length, len);
+      assert.match(rustText, /^[0-9A-Z]*$/);
+      assert.equal(jsText.length, len);
+      if (len >= 8) assert.notEqual(rustText, jsText);
+    });
+    await check(`crypto.randomNumber(${len}) 字符集与长度`, () => {
+      const jsText = utilJs.randomNumber(len);
+      const rustText = rustCall('crypto.randomNumber', [len]);
+      assert.equal(rustText.length, len);
+      assert.match(rustText, /^[0-9]*$/);
+      assert.equal(jsText.length, len);
+      if (len >= 8) assert.notEqual(rustText, jsText);
+    });
+  }
+
+  await check('crypto.getGuid() 形状', () => {
+    for (const value of [utilJs.getGuid(), rustCall('crypto.getGuid', [])]) {
+      assert.match(value, /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+    }
+  });
+
+  await check('crypto.generateWebGLHash() 随机 uint64 十进制', () => {
+    for (const value of [utilJs.generateWebGLHash(), rustCall('crypto.generateWebGLHash', [])]) {
+      assert.match(value, /^\d+$/);
+      const parsed = BigInt(value);
+      assert.ok(parsed >= 0n && parsed < 1n << 64n);
+    }
+  });
+
+  await check('crypto.playlistAesEncrypt(随机 key) 双向互解', () => {
+    const data = { listid: 7, total_ver: 12, type: 0, name: '随机密钥' };
+    const rustEncrypted = rustCall('crypto.playlistAesEncrypt', [data]);
+    assert.match(rustEncrypted.key, /^[0-9a-z]{6}$/);
+    assert.deepStrictEqual(
+      normalize(cryptoJs.playlistAesDecrypt(rustEncrypted)),
+      normalize(data)
+    );
+    const jsEncrypted = cryptoJs.playlistAesEncrypt(data);
+    assert.deepStrictEqual(
+      normalize(rustCall('crypto.playlistAesDecrypt', [jsEncrypted.str, jsEncrypted.key])),
+      normalize(data)
+    );
+  });
 
   /* ───────────────────────── 汇总 ───────────────────────── */
   console.log('\n── 结果 ──');

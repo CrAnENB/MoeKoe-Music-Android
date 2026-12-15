@@ -23,13 +23,41 @@ pub struct QualityOption {
 }
 
 pub const QUALITY_OPTIONS: [QualityOption; 7] = [
-    QualityOption { value: "128", label: "标准音质 - 128Kbps", tag: "标准" },
-    QualityOption { value: "320", label: "高品音质 - 320Kbps", tag: "高品" },
-    QualityOption { value: "flac", label: "FLAC 无损", tag: "FLAC" },
-    QualityOption { value: "high", label: "Hi-Res 无损", tag: "Hi-Res" },
-    QualityOption { value: "viper_atmos", label: "蝰蛇全景", tag: "全景声" },
-    QualityOption { value: "viper_clear", label: "蝰蛇超清", tag: "超清" },
-    QualityOption { value: "viper_tape", label: "蝰蛇母带", tag: "母带" },
+    QualityOption {
+        value: "128",
+        label: "标准音质 - 128Kbps",
+        tag: "标准",
+    },
+    QualityOption {
+        value: "320",
+        label: "高品音质 - 320Kbps",
+        tag: "高品",
+    },
+    QualityOption {
+        value: "flac",
+        label: "FLAC 无损",
+        tag: "FLAC",
+    },
+    QualityOption {
+        value: "high",
+        label: "Hi-Res 无损",
+        tag: "Hi-Res",
+    },
+    QualityOption {
+        value: "viper_atmos",
+        label: "蝰蛇全景",
+        tag: "全景声",
+    },
+    QualityOption {
+        value: "viper_clear",
+        label: "蝰蛇超清",
+        tag: "超清",
+    },
+    QualityOption {
+        value: "viper_tape",
+        label: "蝰蛇母带",
+        tag: "母带",
+    },
 ];
 
 /// 合法音质取值判断；非法值回落到 128。

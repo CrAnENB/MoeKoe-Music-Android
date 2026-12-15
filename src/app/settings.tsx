@@ -166,7 +166,12 @@ export default function SettingsScreen() {
         style: 'destructive',
         onPress: () => {
           void (async () => {
-            await clearApiSession();
+            try {
+              await clearApiSession();
+            } catch {
+              showToast('退出登录失败，请稍后再试');
+              return;
+            }
             resetVipClaim();
             libraryActions.reset();
             setLoggedIn(false);

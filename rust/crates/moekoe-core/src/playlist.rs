@@ -41,7 +41,11 @@ pub fn playlist_update_data(params: &Value) -> Value {
     data.insert("type".to_string(), number_to_json(playlist_type));
 
     if let Some(value) = map.get("sort") {
-        let parsed = if js_truthy(value) { js_number(value) } else { 0.0 };
+        let parsed = if js_truthy(value) {
+            js_number(value)
+        } else {
+            0.0
+        };
         data.insert("sort".to_string(), number_to_json(parsed));
     }
     if let Some(value) = map.get("tags") {

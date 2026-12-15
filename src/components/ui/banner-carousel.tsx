@@ -58,6 +58,8 @@ export function BannerCarousel({
   function handleSettle(event: NativeSyntheticEvent<NativeScrollEvent>) {
     const x = event.nativeEvent.contentOffset.x;
     offsetRef.current = x;
+    // 松手/惯性结束后无条件恢复自动轮播，避免未吸附到整页时一直暂停
+    interactingRef.current = false;
     if (!looping) {
       return;
     }
@@ -67,7 +69,6 @@ export function BannerCarousel({
       return;
     }
 
-    interactingRef.current = false;
     if (position <= 0) {
       jumpTo(realCount * step);
     } else if (position >= realCount + 1) {
@@ -118,6 +119,9 @@ export function BannerCarousel({
         offsetRef.current = event.nativeEvent.contentOffset.x;
       }}
       onScrollBeginDrag={() => {
+        interactingRef.current = true;
+      }}
+      onMomentumScrollBegin={() => {
         interactingRef.current = true;
       }}
       onScrollEndDrag={handleSettle}

@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 
-use crate::js::{js_number, js_number_string, js_trim};
+use crate::js::{js_number, js_number_string, js_to_fixed, js_trim};
 
 /// `sizedImage`：替换封面 URL 里的 `{size}` 占位符；空串返回 `None`。
 pub fn sized_image(url: Option<&str>, size: f64) -> Option<String> {
@@ -36,17 +36,11 @@ pub fn format_clock(ms: f64) -> String {
     let total_seconds = (ms / 1000.0).floor().max(0.0);
     let minutes = (total_seconds / 60.0).floor();
     let seconds = total_seconds % 60.0;
-    format!(
-        "{}:{:02}",
-        js_number_string(minutes),
-        seconds as i64
-    )
+    format!("{}:{:02}", js_number_string(minutes), seconds as i64)
 }
 
 fn to_fixed_one(value: f64) -> String {
-    // JS toFixed(1) 对正数在 .x5 处向上取整；先放大取整再格式化，避免 Rust 的 banker's rounding。
-    let rounded = (value * 10.0).round() / 10.0;
-    format!("{rounded:.1}")
+    js_to_fixed(value, 1)
 }
 
 /// `formatPlayCount`：播放量人类可读化（万/亿）。
@@ -95,7 +89,10 @@ mod tests {
             sized_image(Some("https://x/{size}/a.jpg"), 300.0),
             Some("https://x/300/a.jpg".to_string())
         );
-        assert_eq!(sized_image(Some("https://x/a.jpg"), 300.0), Some("https://x/a.jpg".to_string()));
+        assert_eq!(
+            sized_image(Some("https://x/a.jpg"), 300.0),
+            Some("https://x/a.jpg".to_string())
+        );
         assert_eq!(sized_image(Some("   "), 300.0), None);
         assert_eq!(sized_image(None, 300.0), None);
     }
@@ -140,7 +137,10 @@ mod tests {
             split_artist_title("a - b - c"),
             ("a".to_string(), "b - c".to_string())
         );
-        assert_eq!(split_artist_title("  only title  "), (String::new(), "only title".to_string()));
+        assert_eq!(
+            split_artist_title("  only title  "),
+            (String::new(), "only title".to_string())
+        );
     }
 
     #[test]
