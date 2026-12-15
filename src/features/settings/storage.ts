@@ -7,7 +7,6 @@ const LEGACY_QUALITY_KEY = 'moekoe.player.quality';
 
 export type StoredAppearance = {
   themeMode?: unknown;
-  accentId?: unknown;
   quality?: unknown;
   wifiOnly?: unknown;
   autoNext?: unknown;
@@ -44,7 +43,6 @@ export async function readStoredAppearance(): Promise<StoredAppearance | null> {
 
 export async function writeStoredAppearance(value: {
   themeMode: string;
-  accentId: string;
   quality: string;
   wifiOnly: boolean;
   autoNext: boolean;

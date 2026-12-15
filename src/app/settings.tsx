@@ -13,14 +13,13 @@ import { QualitySheet } from '@/components/ui/quality-sheet';
 import { SectionHeader } from '@/components/ui/section-header';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { showToast } from '@/components/ui/toast';
-import { ACCENT_PRESETS, getPalette, type AccentPreset } from '@/constants/accents';
-import { MaxContentWidth, type SchemeName } from '@/constants/theme';
+import { MaxContentWidth } from '@/constants/theme';
 import { isLoggedIn } from '@/features/account/user-api';
 import { resetVipClaim } from '@/features/account/vip-claim';
 import { libraryActions } from '@/features/library/store';
 import { getQualityTag, type AudioQuality } from '@/features/player/quality';
 import { settingsActions, useSettings, type ThemeMode } from '@/features/settings/store';
-import { useEffectiveScheme, usePalette } from '@/hooks/use-palette';
+import { usePalette } from '@/hooks/use-palette';
 import { clearApiSession } from '@/lib/kugou-api';
 
 const THEME_MODE_OPTIONS = [
@@ -28,57 +27,6 @@ const THEME_MODE_OPTIONS = [
   { value: 'light', label: '浅色' },
   { value: 'dark', label: '深色' },
 ] as const satisfies readonly { value: ThemeMode; label: string }[];
-
-function AccentSwatch({
-  preset,
-  scheme,
-  active,
-  onPress,
-}: {
-  preset: AccentPreset;
-  scheme: SchemeName;
-  active: boolean;
-  onPress: () => void;
-}) {
-  const palette = usePalette();
-  const presetPalette = getPalette(preset.id, scheme);
-
-  return (
-    <YStack
-      alignItems="center"
-      gap={6}
-      transition="quickest"
-      opacity="press:0.7" 
-      onPress={onPress}>
-      <View
-        width={44}
-        height={44}
-        borderRadius={22}
-        borderWidth={2}
-        borderColor={active ? presetPalette.accent : 'transparent'}
-        alignItems="center"
-        justifyContent="center">
-        <View
-          width={34}
-          height={34}
-          borderRadius={17}
-          backgroundColor={presetPalette.accent}
-          alignItems="center"
-          justifyContent="center">
-          {active ? (
-            <Ionicons name="checkmark" size={18} color={presetPalette.onAccent} />
-          ) : null}
-        </View>
-      </View>
-      <Text
-        color={active ? palette.text : palette.textTertiary}
-        fontSize={10.5}
-        fontWeight={active ? '700' : '500'}>
-        {preset.label}
-      </Text>
-    </YStack>
-  );
-}
 
 function SettingsRow({
   label,
@@ -138,10 +86,9 @@ function SettingsRow({
 
 export default function SettingsScreen() {
   const palette = usePalette();
-  const scheme = useEffectiveScheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { themeMode, accentId, quality, wifiOnly, autoNext } = useSettings();
+  const { themeMode, quality, wifiOnly, autoNext } = useSettings();
   const [loggedIn, setLoggedIn] = useState(() => isLoggedIn());
   const [aboutVisible, setAboutVisible] = useState(false);
   const [qualityOpen, setQualityOpen] = useState(false);
@@ -267,23 +214,6 @@ export default function SettingsScreen() {
                   value={themeMode}
                   onChange={settingsActions.setThemeMode}
                 />
-              </YStack>
-              <View height={StyleSheet.hairlineWidth} backgroundColor={palette.border} />
-              <YStack gap={12}>
-                <Text color={palette.textSecondary} fontSize={13} fontWeight="600">
-                  主题色
-                </Text>
-                <XStack flexWrap="wrap" gap={14} justifyContent="flex-start">
-                  {ACCENT_PRESETS.map((preset) => (
-                    <AccentSwatch
-                      key={preset.id}
-                      preset={preset}
-                      scheme={scheme}
-                      active={preset.id === accentId}
-                      onPress={() => settingsActions.setAccentId(preset.id)}
-                    />
-                  ))}
-                </XStack>
               </YStack>
             </YStack>
           </YStack>

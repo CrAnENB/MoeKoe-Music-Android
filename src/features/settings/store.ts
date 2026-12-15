@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from 'react';
 
-import { DEFAULT_ACCENT_ID, isAccentPresetId, type AccentPresetId } from '@/constants/accents';
 import {
   DEFAULT_QUALITY,
   isAudioQuality,
@@ -14,7 +13,6 @@ export type ThemeMode = 'system' | 'light' | 'dark';
 export type SettingsState = {
   hydrated: boolean;
   themeMode: ThemeMode;
-  accentId: AccentPresetId;
   quality: AudioQuality;
   /** 仅在 Wi-Fi 下自动起播；移动流量下点播会被拦下。 */
   wifiOnly: boolean;
@@ -25,7 +23,6 @@ export type SettingsState = {
 const INITIAL_SETTINGS_STATE: SettingsState = {
   hydrated: false,
   themeMode: 'system',
-  accentId: DEFAULT_ACCENT_ID,
   quality: DEFAULT_QUALITY,
   wifiOnly: false,
   autoNext: true,
@@ -80,7 +77,6 @@ export function hydrateSettings(): Promise<void> {
       const stored = await readStoredAppearance();
       settingsStore.setState({
         themeMode: stored && isThemeMode(stored.themeMode) ? stored.themeMode : 'system',
-        accentId: stored && isAccentPresetId(stored.accentId) ? stored.accentId : DEFAULT_ACCENT_ID,
         quality: stored && isAudioQuality(stored.quality) ? stored.quality : DEFAULT_QUALITY,
         wifiOnly: stored?.wifiOnly === true,
         autoNext: stored?.autoNext !== false,
@@ -94,17 +90,13 @@ export function hydrateSettings(): Promise<void> {
 }
 
 function persist() {
-  const { themeMode, accentId, quality, wifiOnly, autoNext } = settingsStore.getState();
-  void writeStoredAppearance({ themeMode, accentId, quality, wifiOnly, autoNext });
+  const { themeMode, quality, wifiOnly, autoNext } = settingsStore.getState();
+  void writeStoredAppearance({ themeMode, quality, wifiOnly, autoNext });
 }
 
 export const settingsActions = {
   setThemeMode(themeMode: ThemeMode) {
     settingsStore.setState({ themeMode });
-    persist();
-  },
-  setAccentId(accentId: AccentPresetId) {
-    settingsStore.setState({ accentId });
     persist();
   },
   setQuality(quality: AudioQuality) {
@@ -139,14 +131,6 @@ export function useThemeMode(): ThemeMode {
     settingsStore.subscribe,
     () => settingsStore.getState().themeMode,
     () => INITIAL_SETTINGS_STATE.themeMode
-  );
-}
-
-export function useAccentId(): AccentPresetId {
-  return useSyncExternalStore(
-    settingsStore.subscribe,
-    () => settingsStore.getState().accentId,
-    () => INITIAL_SETTINGS_STATE.accentId
   );
 }
 

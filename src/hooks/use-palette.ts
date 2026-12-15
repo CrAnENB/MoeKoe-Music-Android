@@ -1,8 +1,7 @@
 import { useColorScheme } from 'react-native';
 
-import { getPalette } from '@/constants/accents';
-import type { AppPalette, SchemeName } from '@/constants/theme';
-import { useAccentId, useThemeMode } from '@/features/settings/store';
+import { Palette, type AppPalette, type SchemeName } from '@/constants/theme';
+import { useThemeMode } from '@/features/settings/store';
 
 export function useEffectiveScheme(): SchemeName {
   const systemScheme = useColorScheme();
@@ -14,9 +13,7 @@ export function useEffectiveScheme(): SchemeName {
 }
 
 export function usePalette(): AppPalette {
-  const scheme = useEffectiveScheme();
-  const accentId = useAccentId();
-  return getPalette(accentId, scheme);
+  return Palette[useEffectiveScheme()];
 }
 
 export function useIsDark(): boolean {
