@@ -1,0 +1,15 @@
+[package]
+name = "moekoe-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "moekoe-rs"
+path = "src/main.rs"
+
+[dependencies]
+moekoe-core = { path = "../moekoe-core" }
+serde.workspace = true
+serde_json.workspace = true

@@ -119,8 +119,10 @@ eas build --profile production --platform all
 
 ```
 ├── api/                    # KuGouMusicApi（git submodule）
+├── rust/                   # Rust 纯逻辑核心（Cargo workspace：moekoe-core + moekoe-rs CLI）
 ├── scripts/
-│   └── generate-mobile-api-entry.mjs   # 扫描 api/module 生成移动端入口
+│   ├── generate-mobile-api-entry.mjs   # 扫描 api/module 生成移动端入口
+│   └── rust-parity.mjs     # Rust 与 JS/TS 原实现的差分测试
 ├── src/
 │   ├── app/                # expo-router 路由
 │   │   ├── (tabs)/         # 首页、发现、我的
@@ -147,6 +149,18 @@ eas build --profile production --platform all
 | 音频 | [expo-audio](https://docs.expo.dev/versions/latest/sdk/audio/)（支持后台播放） |
 | 动画 | react-native-reanimated 4 |
 | 数据源 | [KuGouMusicApi](https://github.com/MakcRe/KuGouMusicApi)（应用内运行，无需部署） |
+
+### Rust 纯逻辑核心（`rust/`）
+
+`src/lib`、`src/features` 与 `api/util` 中不依赖 React Native 的纯逻辑已提供 Rust 版本
+（`moekoe-core` 库 + `moekoe-rs` CLI），行为通过差分测试与 JS/TS 原实现逐字段对齐。
+RN 页面与数据层目前仍走 TS 实现，接入原生桥接前两者并行维护。详见 [`rust/README.md`](rust/README.md)。
+
+```bash
+# 需要 Rust 工具链（cargo 在 PATH 中）
+cargo test --manifest-path rust/Cargo.toml --workspace   # 单元测试
+npm run rust:test                                        # 单元测试 + 与 JS 原实现的差分测试
+```
 
 ## 🤝 相关项目
 
